@@ -766,7 +766,7 @@ describe("saving a twin", () => {
 		expect(ran()).toEqual([
 			'GetWorkspace(workspaceId=["twin-1"]);',
 			// the description, knowledge, prompts, model, tools, limits, subagents and hooks are the agent's own
-			'EditWorkspace(workspaceId=["twin-1"], name="Robin R Twin", description="Kept description", systemPrompt="Answer as \\"Robin\\".", mcp=[{"id":"vec-1","name":"policies","type":"VECTOR"},{"id":"db-2","name":"Pipeline","type":"DATABASE"}], skills=["skill-2"], prompts=["prompt-1"], modelId="model-1", useDefaultAgentTools=false, disabledDefaultTools=["WebSearch"], maxTurns="12", maxReflections="2", maxSeconds="600", maxSubagentDepth="1", maxSubagentsPerRun="3", maxSpawnsPerTurn="2", subagents=[{"workspaceId":"agent-2"}], hooks=[{"kind":"log_tools"}], greeting="Hello there", greetingEnabled=true);',
+			'EditWorkspace(workspaceId=["twin-1"], name="Robin R Twin", description="Kept description", systemPrompt="Answer as \\"Robin\\".", mcp=[{"id":"vec-1","name":"policies","type":"VECTOR"},{"id":"db-2","name":"Pipeline","type":"DATABASE"}], skills=["skill-2"], prompts=["prompt-1"], modelId="model-1", harnessType="", useDefaultAgentTools=false, disabledDefaultTools=["WebSearch"], maxTurns="12", maxReflections="2", maxSeconds="600", maxSubagentDepth="1", maxSubagentsPerRun="3", maxSpawnsPerTurn="2", subagents=[{"workspaceId":"agent-2"}], hooks=[{"kind":"log_tools"}], greeting="Hello there", greetingEnabled=true);',
 			'SetProjectDisplayName(project=["twin-1"], name=["<encode>Robin R Twin</encode>"]);',
 		]);
 	});

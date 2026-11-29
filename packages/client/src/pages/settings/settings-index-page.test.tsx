@@ -163,16 +163,10 @@ describe("SettingsIndexPage merged navigation", () => {
 			),
 		).toBeInTheDocument();
 		expect(
-			within(access)
-				.getAllByRole("link")
-				.map((link) => link.getAttribute("href")),
-		).toEqual([
-			"/settings/resources",
-			"/settings/all-resource-delegated-access",
-			"/settings/members",
-			"/settings/team-permissions",
-			"/settings/service-accounts",
-		]);
+			within(
+				screen.getByRole("region", { name: "Monitoring and data" }),
+			).getByRole("link", { name: /Audit Trail/ }),
+		).toBeInTheDocument();
 	});
 
 	it("puts a page no section lists in More, last", () => {

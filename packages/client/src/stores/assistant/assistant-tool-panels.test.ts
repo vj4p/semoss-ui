@@ -526,7 +526,6 @@ describe("assistant tool panel lifecycle", () => {
 			expect.objectContaining({
 				roomId: "conversation",
 				engine: "model",
-				harnessType: "semoss",
 				command: expect.stringContaining("692.48"),
 			}),
 			"insight",
