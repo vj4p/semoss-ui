@@ -58,7 +58,10 @@ export function useNewRoom(
 					"",
 					{
 						...draft.options,
-						harnessType: mode === "agent" ? "semoss" : undefined,
+						harnessType:
+							mode === "agent"
+								? draft.options.harnessType || "semoss"
+								: undefined,
 					},
 					draft.options.workspace?.workspace_id,
 				);

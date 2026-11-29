@@ -81,7 +81,8 @@
 				"label": "GitHub Copilot",
 				"description": "Runs the GitHub Copilot agent harness."
 			}
-		}
+		},
+		"lockedAfterStart": "A chat keeps the agent it started with. Start a new chat to use another."
 	},
 	"modes": {
 		"ask": "Chat",

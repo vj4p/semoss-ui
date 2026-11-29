@@ -85,6 +85,7 @@ import { AGENT_HARNESS_TYPE } from "@/stores/message/agent-harness";
 import type { RoomStore } from "@/stores/room/room.store";
 import type { Engine, MCPConfig, Workspace } from "@/types";
 import { PromptOptimizer } from "../../components/prompt/PromptOptimizer";
+import { HarnessSelect } from "./harness-select";
 import { RoomContextUsageIndicator } from "./room-context-usage-indicator";
 
 type WorkspaceRef = Pick<Workspace, "workspace_id"> &
@@ -209,6 +210,13 @@ interface RoomInputProps {
 	 * when the theme lets the agent choice decide the mode.
 	 */
 	onDefaultAgentChange?: (isDefaultAgent: boolean) => void;
+
+	/**
+	 * Called when the user picks a different agent harness (SEMOSS native, Claude
+	 * Code, ...). The new-room page passes it to keep the choice on its draft;
+	 * without it the choice is saved to the existing room.
+	 */
+	onHarnessChange?: (harnessType: string) => void;
 }
 
 // ============================================================================
@@ -250,6 +258,7 @@ export const RoomInput: React.FC<RoomInputProps> = observer(
 		onSwitchToAgentHarness,
 		onExitAgentHarness,
 		onDefaultAgentChange,
+		onHarnessChange,
 	}) => {
 		// ========================================================================
 		// Hooks & State
@@ -306,6 +315,24 @@ export const RoomInput: React.FC<RoomInputProps> = observer(
 							"Failed to persist agent harness mode",
 							e,
 						);
+					}
+				})();
+			});
+
+		// Picking a harness: the new-room page keeps it on its draft; an existing
+		// room saves it so it survives a reload.
+		const handleHarnessChange =
+			onHarnessChange ??
+			((harnessType: string) => {
+				room.setOptions({ harnessType });
+				(async () => {
+					try {
+						await room.updateRoomOptions({
+							...room.options,
+							harnessType,
+						});
+					} catch (e) {
+						console.error("Failed to persist the agent harness", e);
 					}
 				})();
 			});
@@ -1091,6 +1118,16 @@ export const RoomInput: React.FC<RoomInputProps> = observer(
 													t("form.modelLabel")}
 											</TooltipContent>
 										</Tooltip>
+									)}
+									{room.mode === "agent" && (
+										<HarnessSelect
+											value={options.harnessType}
+											disabled={
+												isBusy ||
+												room.history.length > 0
+											}
+											onChange={handleHarnessChange}
+										/>
 									)}
 									<Tooltip disableHoverableContent={false}>
 										<TooltipTrigger asChild>

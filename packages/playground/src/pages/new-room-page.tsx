@@ -290,7 +290,10 @@ export const NewRoomPage = observer(() => {
 			...newRoom.options,
 			mcp: newRoom.options.mcp,
 			// Persisted so agent mode survives a reload.
-			harnessType: mode === "agent" ? "semoss" : undefined,
+			harnessType:
+				mode === "agent"
+					? newRoom.options.harnessType || "semoss"
+					: undefined,
 		};
 
 		return options;
@@ -958,6 +961,9 @@ export const NewRoomPage = observer(() => {
 										})
 									}
 									onWorkspaceChange={handleAgentChange}
+									onHarnessChange={(harnessType) =>
+										newRoom.setOptions({ harnessType })
+									}
 									onPrompt={createRoom}
 									excludeCommandIds={
 										canChooseAgentMode(theme.featureFlags)
