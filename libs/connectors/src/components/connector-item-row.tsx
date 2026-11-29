@@ -13,14 +13,17 @@ const ROW_CONTENT_CLASS =
 export interface ConnectorItemRowProps {
 	/** Identifies the item, so focus can return to its row. */
 	itemKey: string;
-	/** The item's icon, drawn at the start of the row. */
+	/**
+	 * The item's icon, drawn at the start of the row at its own size: a small
+	 * glyph, or an avatar, which makes the row as tall as it is.
+	 */
 	icon: ReactNode;
 	/** The item's name or subject. */
 	title: string;
 	/** A second line, such as the sender or the folder's size. */
 	description?: string;
-	/** A short detail at the end, such as a date. */
-	meta?: string;
+	/** A short detail at the end, such as a date, with a small icon before it when it has one. */
+	meta?: ReactNode;
 	/** Marks the item as new, as for unread mail. */
 	isEmphasized?: boolean;
 	/**
@@ -65,7 +68,7 @@ export const ConnectorItemRow = ({
 	// the trailing action share a centerline in both one- and two-line rows.
 	const content = (
 		<>
-			<span className="flex size-4 shrink-0 items-center justify-center text-muted-foreground">
+			<span className="text-muted-foreground flex min-h-4 min-w-4 shrink-0 items-center justify-center">
 				{icon}
 			</span>
 			<span className="flex min-w-0 flex-1 flex-col gap-0.5">
@@ -75,12 +78,12 @@ export const ConnectorItemRow = ({
 						// weight say it on screen
 						<span
 							aria-hidden
-							className="size-2 shrink-0 rounded-full bg-primary"
+							className="bg-primary size-2 shrink-0 rounded-full"
 						/>
 					) : null}
 					<span
 						className={cn(
-							"min-w-0 flex-1 truncate text-foreground text-sm",
+							"text-foreground min-w-0 flex-1 truncate text-sm",
 							isEmphasized && "font-medium",
 						)}
 						title={title}
@@ -100,7 +103,7 @@ export const ConnectorItemRow = ({
 			{meta ? (
 				<span
 					className={cn(
-						"shrink-0 text-end text-xs tabular-nums",
+						"flex shrink-0 items-center gap-1 text-end text-xs tabular-nums",
 						detailColor,
 					)}
 				>
@@ -114,7 +117,7 @@ export const ConnectorItemRow = ({
 		<ConnectorItemMenu actions={actions}>
 			<li
 				className={cn(
-					"flex min-w-0 items-center gap-1 border-border/60 border-b pe-2 last:border-b-0 focus-within:bg-accent/40 hover:bg-accent/60",
+					"border-border/60 focus-within:bg-accent/40 hover:bg-accent/60 flex min-w-0 items-center gap-1 border-b pe-2 last:border-b-0",
 					isEmphasized && "bg-accent/20",
 					// stronger than the hover and unread tints, and kept under the pointer
 					isHeld &&
@@ -141,7 +144,7 @@ export const ConnectorItemRow = ({
 					<span className="flex size-8 shrink-0 items-center justify-center">
 						<LoaderCircleIcon
 							aria-hidden
-							className="size-4 text-muted-foreground motion-safe:animate-spin"
+							className="text-muted-foreground size-4 motion-safe:animate-spin"
 						/>
 					</span>
 				) : null}

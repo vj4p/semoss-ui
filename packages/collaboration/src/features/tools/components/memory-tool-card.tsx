@@ -162,14 +162,14 @@ export function MemoryToolCard({
 			const out = await resolveMemoryNow(actions, memory.id, "confirm");
 			if (out.memory)
 				dispatch?.({ type: "memory.server", memories: [out.memory] });
-			return "Confirmed. The assistant can act on it.";
+			return "Confirmed. Your Digital Twin can act on it.";
 		});
 	const restore = () =>
 		run(async () => {
 			const out = await resolveMemoryNow(actions, memory.id, "restore");
 			if (out.memory)
 				dispatch?.({ type: "memory.server", memories: [out.memory] });
-			return "Kept. The assistant remembers it again.";
+			return "Kept. Your Digital Twin remembers it again.";
 		});
 	const apply = () =>
 		run(async () => {
@@ -208,20 +208,20 @@ export function MemoryToolCard({
 	return (
 		<div
 			data-tool-id={tool.id}
-			className="min-w-0 space-y-2 rounded-xl border border-border/60 bg-muted/20 px-3 py-2"
+			className="border-border/60 bg-muted/20 min-w-0 space-y-2 rounded-xl border px-3 py-2"
 		>
 			<div className="flex items-center gap-2">
 				<Brain
 					aria-hidden="true"
-					className="size-4 shrink-0 text-muted-foreground"
+					className="text-muted-foreground size-4 shrink-0"
 				/>
-				<Muted className="font-medium text-foreground text-sm">
+				<Muted className="text-foreground text-sm font-medium">
 					{title}
 				</Muted>
 			</div>
 			<P
 				className={cn(
-					"break-words text-sm leading-6",
+					"text-sm leading-6 break-words",
 					status === "forgotten" &&
 						"text-muted-foreground line-through",
 				)}
@@ -229,15 +229,15 @@ export function MemoryToolCard({
 				{shown}
 			</P>
 			{status === "updated" && replaced && (
-				<Muted className="block break-words text-xs">
+				<Muted className="block text-xs break-words">
 					Was: {replaced.text}
 				</Muted>
 			)}
 			{status === "needs_owner" && (
-				<Muted className="block break-words text-xs">
+				<Muted className="block text-xs break-words">
 					{proposed
 						? `You wrote: ${memory.text}`
-						: "You wrote this memory, so the assistant asks first."}
+						: "You wrote this memory, so you are asked first."}
 				</Muted>
 			)}
 			{status === "undone_here" && (

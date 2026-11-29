@@ -6,6 +6,7 @@ import {
 	safeHttpsUrl,
 	scrollAncestorsToTop,
 	setFavicon,
+	uncommentHtmlStyles,
 } from "./browser";
 
 afterEach(() => {
@@ -103,6 +104,29 @@ describe("isEmbedded", () => {
 
 	it("is false for the page's own window when it is not in a frame", () => {
 		expect(isEmbedded()).toBe(false);
+	});
+});
+
+describe("uncommentHtmlStyles", () => {
+	it("unwraps stylesheet comments without changing comments outside styles", () => {
+		const normalized = uncommentHtmlStyles(
+			'<div><!-- Outside --><style><!--p.note { color: blue; }--></style><p class="note">Hello</p></div>',
+		);
+		const doc = new DOMParser().parseFromString(normalized, "text/html");
+
+		expect(doc.querySelector("style")?.textContent).toBe(
+			"p.note { color: blue; }",
+		);
+		expect(doc.querySelector("p.note")?.textContent).toBe("Hello");
+		expect(normalized).toContain("<!-- Outside -->");
+	});
+
+	it.each([
+		" \n<p>Plain content</p>\n",
+		"<style>p { color: blue; }</style><p>Hello</p>",
+		"<!-- Outside --><p>Hello</p>",
+	])("preserves input without comment markers or styles: %s", (html) => {
+		expect(uncommentHtmlStyles(html)).toBe(html);
 	});
 });
 

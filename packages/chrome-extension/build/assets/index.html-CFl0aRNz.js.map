@@ -1,0 +1,1 @@
+{"version":3,"file":"index.html-CFl0aRNz.js","sources":["../../src/devtools/devtools.js"],"sourcesContent":["chrome.devtools.panels.create(\"Workshop AI\", \"\", \"panel.html\");\n"],"names":[],"mappings":"6CAAA,OAAO,SAAS,OAAO,OAAO,cAAe,GAAI,YAAY"}

@@ -1,5 +1,5 @@
 import { PanelRightClose, PanelRightOpen } from "lucide-react";
-import { type ReactNode, useContext } from "react";
+import { type ReactNode, useContext, useId } from "react";
 import { createPortal } from "react-dom";
 import {
 	Button,
@@ -23,6 +23,10 @@ interface RoomHeaderProps {
 	agentImage?: string;
 	/** The conversation title, available in full from its details popover. */
 	title: string;
+	/** Who the chat is with, drawn under its title; left out, the title stands alone. */
+	agentLine?: ReactNode;
+	/** That line in full and what the agent can reach, in the title's details; left out, they name it as an AI agent. */
+	agentDetails?: ReactNode;
 	isToolWorkbenchOpen: boolean;
 	showToolWorkbench?: boolean;
 	/** Stable focus destination for an automatically opened room workbench. */
@@ -39,6 +43,8 @@ export function RoomHeader({
 	agent,
 	agentImage,
 	title,
+	agentLine,
+	agentDetails,
 	isToolWorkbenchOpen,
 	showToolWorkbench = true,
 	workbenchTriggerId,
@@ -46,6 +52,9 @@ export function RoomHeader({
 	actions,
 	topics,
 }: RoomHeaderProps) {
+	const detailsLabelId = useId();
+	const titleId = useId();
+	const agentLineId = useId();
 	const headerControls = useContext(CollaborationHeaderContext);
 	const conversationTitle = title.trim() || "Untitled conversation";
 	const toolWorkbenchLabel = isToolWorkbenchOpen
@@ -54,20 +63,46 @@ export function RoomHeader({
 	const controls = (
 		<>
 			<Popover>
-				<H1 className="min-w-0 flex-1 font-medium text-sm">
+				{/* the start of the title button's name: what it opens. Hidden, so it is never read on its own */}
+				<span id={detailsLabelId} hidden>
+					Conversation details:
+				</span>
+				{/* the heading is the conversation's title alone, not the whole name of the button it holds */}
+				<H1
+					className="min-w-0 flex-1 text-sm font-medium"
+					aria-labelledby={titleId}
+				>
 					<PopoverTrigger asChild>
 						<Button
 							type="button"
 							variant="ghost"
 							className="h-11 w-full min-w-0 justify-start gap-2 px-1 text-left font-normal"
-							aria-label={`Conversation details: ${conversationTitle}`}
+							// named by what it opens, then by everything it shows: the title and the line under it
+							aria-labelledby={
+								agentLine
+									? `${detailsLabelId} ${titleId} ${agentLineId}`
+									: `${detailsLabelId} ${titleId}`
+							}
 						>
 							<AgentAvatar
 								agent={{ name: agent.name, avatar: agentImage }}
 								size="xs"
 							/>
-							<span className="truncate font-medium text-sm">
-								{conversationTitle}
+							<span className="flex min-w-0 flex-col">
+								<span
+									id={titleId}
+									className="truncate text-sm leading-tight font-medium"
+								>
+									{conversationTitle}
+								</span>
+								{agentLine && (
+									<span
+										id={agentLineId}
+										className="text-muted-foreground truncate text-xs leading-tight"
+									>
+										{agentLine}
+									</span>
+								)}
 							</span>
 						</Button>
 					</PopoverTrigger>
@@ -77,12 +112,14 @@ export function RoomHeader({
 					aria-label="Conversation details"
 					className="space-y-2 motion-reduce:animate-none"
 				>
-					<P className="break-words font-medium text-sm">
+					<P className="text-sm font-medium break-words">
 						{conversationTitle}
 					</P>
-					<P className="break-words text-muted-foreground text-sm">
-						{agent.name} · AI agent
-					</P>
+					{agentDetails ?? (
+						<P className="text-muted-foreground text-sm break-words">
+							{agent.name} · AI agent
+						</P>
+					)}
 				</PopoverContent>
 			</Popover>
 			{topics}
@@ -96,7 +133,7 @@ export function RoomHeader({
 								type="button"
 								variant="ghost"
 								size="icon-sm"
-								className="pointer-coarse:size-11 shrink-0 text-muted-foreground"
+								className="text-muted-foreground shrink-0 pointer-coarse:size-11"
 								aria-label={toolWorkbenchLabel}
 								aria-expanded={isToolWorkbenchOpen}
 								onClick={onToggleToolWorkbench}
@@ -117,7 +154,7 @@ export function RoomHeader({
 	if (headerControls) return createPortal(controls, headerControls);
 	if (headerControls === null) return null;
 	return (
-		<header className="flex h-14 shrink-0 items-center gap-2 @sm/conversation:px-4 px-3">
+		<header className="flex h-14 shrink-0 items-center gap-2 px-3 @sm/conversation:px-4">
 			{controls}
 		</header>
 	);

@@ -172,18 +172,18 @@ export function ExpenseRoutineForm({
 							/>
 							<Separator />
 							<div className="flex flex-col gap-2">
-								<P className="font-medium text-sm">
+								<P className="text-sm font-medium">
 									How a review works
 								</P>
-								<ol className="flex list-decimal flex-col gap-1 pl-5 text-muted-foreground text-sm">
+								<ol className="text-muted-foreground flex list-decimal flex-col gap-1 pl-5 text-sm">
 									<li>
 										The request email is read as it arrived,
 										with the earlier messages of its thread.
 									</li>
 									<li>
-										Your assistant checks it against the
-										guideline documents you keep here, and
-										follows any example email threads you
+										The request is checked against the
+										guideline documents you keep here,
+										following any example email threads you
 										add (.eml or .msg) where an approver
 										pushed back, set conditions, or
 										declined.

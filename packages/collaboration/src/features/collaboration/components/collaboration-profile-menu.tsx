@@ -4,6 +4,7 @@ import { Link, useNavigate } from "react-router";
 import { useSession } from "@semoss/sdk/react";
 import {
 	Button,
+	cn,
 	DropdownMenu,
 	DropdownMenuContent,
 	DropdownMenuItem,
@@ -17,16 +18,20 @@ import {
 	TooltipContent,
 	TooltipTrigger,
 } from "@semoss/ui/next";
+import { givenFirst } from "@/lib/person-name";
 import { useCollaborationSession } from "../state/collaboration-session.context";
 import { PersonAvatar } from "./person-avatar";
 
 interface CollaborationProfileMenuProps {
+	/** Compact navigation shows only the avatar icon. */
+	isCollapsed?: boolean;
 	/** Closes mobile navigation after choosing a destination. */
 	onNavigate?: () => void;
 }
 
 /** Account actions use the current session and leave failed logout attempts retryable. */
 export function CollaborationProfileMenu({
+	isCollapsed = false,
 	onNavigate,
 }: CollaborationProfileMenuProps) {
 	const { state } = useCollaborationSession();
@@ -67,20 +72,31 @@ export function CollaborationProfileMenu({
 						<Button
 							type="button"
 							variant="ghost"
-							size="icon"
-							className="size-11 rounded-full"
+							size={isCollapsed ? "icon" : "sm"}
+							className={cn(
+								"min-h-9 w-full justify-start gap-2 rounded-lg px-2 text-xs font-normal pointer-coarse:min-h-11",
+								isCollapsed &&
+									"size-11 justify-center rounded-full px-0",
+							)}
 							aria-label={`Account menu for ${name}`}
 						>
 							<PersonAvatar
 								name={name}
 								email={email}
-								className="size-8 shrink-0"
+								className="size-7 shrink-0"
 								tone="bg-primary/10 text-primary-text"
 							/>
+							{!isCollapsed && (
+								<span className="text-foreground min-w-0 truncate">
+									{givenFirst(name)}
+								</span>
+							)}
 						</Button>
 					</DropdownMenuTrigger>
 				</TooltipTrigger>
-				<TooltipContent side="right">Account</TooltipContent>
+				{isCollapsed && (
+					<TooltipContent side="right">Account</TooltipContent>
+				)}
 			</Tooltip>
 			<DropdownMenuContent
 				align="start"
@@ -88,9 +104,9 @@ export function CollaborationProfileMenu({
 				className="w-64 motion-reduce:animate-none"
 			>
 				<DropdownMenuLabel className="space-y-1 px-2 py-2">
-					<P className="break-words font-medium text-sm">{name}</P>
+					<P className="text-sm font-medium break-words">{name}</P>
 					{email && (
-						<Small className="block break-words font-normal text-muted-foreground text-xs">
+						<Small className="text-muted-foreground block text-xs font-normal break-words">
 							{email}
 						</Small>
 					)}
@@ -133,7 +149,7 @@ export function CollaborationProfileMenu({
 				{error && (
 					<P
 						role="alert"
-						className="px-2 py-2 text-destructive text-sm"
+						className="text-destructive px-2 py-2 text-sm"
 					>
 						{error}
 					</P>

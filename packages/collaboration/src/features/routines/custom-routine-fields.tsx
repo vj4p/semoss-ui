@@ -78,7 +78,7 @@ export function CustomRoutineFields({
 		error: null,
 	};
 	return (
-		<div className="flex min-w-0 max-w-3xl flex-col gap-10">
+		<div className="flex max-w-3xl min-w-0 flex-col gap-10">
 			<FieldSet className="min-w-0">
 				<FieldLegend>What should it do?</FieldLegend>
 				<FieldGroup className="min-w-0">
@@ -86,7 +86,7 @@ export function CustomRoutineFields({
 					<FormTextarea
 						name="prompt"
 						label="Task (required)"
-						description="Write it the way you would ask your assistant, such as: summarize what my clients asked for since yesterday, grouped by client."
+						description="Write it the way you would ask your Digital Twin, such as: summarize what my clients asked for since yesterday, grouped by client."
 						rows={5}
 					/>
 				</FieldGroup>
@@ -324,7 +324,7 @@ export function CustomRoutineFields({
 						className="flex min-w-0 flex-col gap-3"
 					>
 						<div className="flex items-start gap-3">
-							<div className="flex size-9 shrink-0 items-center justify-center rounded-lg bg-muted text-muted-foreground">
+							<div className="bg-muted text-muted-foreground flex size-9 shrink-0 items-center justify-center rounded-lg">
 								<FileText
 									className="size-4"
 									aria-hidden="true"
@@ -333,11 +333,11 @@ export function CustomRoutineFields({
 							<div className="min-w-0 flex-1">
 								<H3
 									id={`${id}-files`}
-									className="font-medium text-base"
+									className="text-base font-medium"
 								>
 									Files
 								</H3>
-								<P className="mt-1 text-muted-foreground text-sm">
+								<P className="text-muted-foreground mt-1 text-sm">
 									Reference files the routine reads on every
 									run, such as a template or a policy. Only
 									you see them.

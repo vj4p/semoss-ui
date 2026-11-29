@@ -54,7 +54,7 @@ export function WorkItemCard({
 	);
 	const author =
 		(person?.name && givenFirst(person.name)) ||
-		(item.actorId === "assistant" ? "Assistant" : "You");
+		(item.actorId === "assistant" ? "Your Digital Twin" : "You");
 	const { label: channelLabel, icon: Icon } = channelMeta(item.channel);
 	const path = threadPath(thread.id);
 	// open and waiting rows keep their two actions out of the way until the row is hovered or focused
@@ -82,12 +82,12 @@ export function WorkItemCard({
 					onOpenChange={setIsDetailsOpen}
 					asChild
 				>
-					<article className="group/item border-border border-b px-4 py-3 transition-colors focus-within:bg-accent/60 hover:bg-accent/60 md:px-5">
+					<article className="group/item border-border focus-within:bg-accent/60 hover:bg-accent/60 border-b px-4 py-3 transition-colors md:px-5">
 						<div className="flex flex-wrap items-start gap-x-3 gap-y-1">
 							<div className="flex min-w-0 flex-1 basis-48 flex-wrap items-center gap-x-2 gap-y-1">
 								<Link
 									to={path}
-									className="break-words font-medium text-base leading-snug hover:underline focus-visible:outline-2 focus-visible:outline-ring"
+									className="focus-visible:outline-ring text-base leading-snug font-medium break-words hover:underline focus-visible:outline-2"
 								>
 									{item.title}
 								</Link>
@@ -158,14 +158,14 @@ export function WorkItemCard({
 								})}
 							</div>
 							<div className="-mt-1 -mr-2 ml-auto flex shrink-0 items-center gap-1">
-								<Small className="font-normal text-muted-foreground text-xs">
+								<Small className="text-muted-foreground text-xs font-normal">
 									{dateLabel(item.received)}
 								</Small>
 								{menu}
 							</div>
 						</div>
-						<div className="mt-1 flex flex-wrap items-center gap-x-3 gap-y-1 text-muted-foreground text-sm">
-							<span className="inline-flex items-center gap-1.5 text-foreground">
+						<div className="text-muted-foreground mt-1 flex flex-wrap items-center gap-x-3 gap-y-1 text-sm">
+							<span className="text-foreground inline-flex items-center gap-1.5">
 								{author}
 								<span
 									className="inline-flex"
@@ -173,7 +173,7 @@ export function WorkItemCard({
 								>
 									<Icon
 										aria-hidden="true"
-										className="size-3.5 text-muted-foreground"
+										className="text-muted-foreground size-3.5"
 									/>
 									<span className="sr-only">
 										{channelLabel}
@@ -183,7 +183,7 @@ export function WorkItemCard({
 							{item.suggested ? (
 								<Badge
 									variant="outline"
-									className="border-primary/30 bg-primary/10 px-2 text-primary-text"
+									className="border-primary/30 bg-primary/10 text-primary-text px-2"
 								>
 									Suggestion
 								</Badge>
@@ -191,7 +191,7 @@ export function WorkItemCard({
 								item.priority === "P0" && (
 									<Badge
 										variant="outline"
-										className="border-transparent bg-destructive/10 px-2 text-destructive"
+										className="bg-destructive/10 text-destructive border-transparent px-2"
 									>
 										Urgent
 									</Badge>
@@ -258,9 +258,9 @@ export function WorkItemCard({
 							)}
 							<div
 								className={cn(
-									"-my-1 ml-auto flex flex-wrap items-center gap-0.5 [&_[data-slot=button]:hover]:bg-foreground/5 pointer-coarse:[&_[data-slot=button]]:min-h-11 [&_[data-slot=button]]:px-2 [&_svg]:text-muted-foreground",
+									"[&_[data-slot=button]:hover]:bg-foreground/5 [&_svg]:text-muted-foreground -my-1 ml-auto flex flex-wrap items-center gap-0.5 [&_[data-slot=button]]:px-2 pointer-coarse:[&_[data-slot=button]]:min-h-11",
 									isQuiet &&
-										"md:pointer-fine:opacity-0 md:pointer-fine:transition-opacity md:pointer-fine:group-hover/item:opacity-100 md:pointer-fine:group-focus-within/item:opacity-100",
+										"md:pointer-fine:opacity-0 md:pointer-fine:transition-opacity md:pointer-fine:group-focus-within/item:opacity-100 md:pointer-fine:group-hover/item:opacity-100",
 								)}
 							>
 								{item.suggested ? (
@@ -312,7 +312,7 @@ export function WorkItemCard({
 								) : item.status === "snoozed" ? (
 									<>
 										{item.snoozeUntil && (
-											<Small className="px-2 font-normal text-muted-foreground">
+											<Small className="text-muted-foreground px-2 font-normal">
 												Until{" "}
 												{dateLabel(
 													item.snoozeUntil,
@@ -378,14 +378,14 @@ export function WorkItemCard({
 							</div>
 						</div>
 						{thread.summary && (
-							<P className="mt-1 line-clamp-1 break-words text-muted-foreground text-sm leading-relaxed">
+							<P className="text-muted-foreground mt-1 line-clamp-1 text-sm leading-relaxed break-words">
 								{thread.summary}
 							</P>
 						)}
 						<CollapsibleContent
 							forceMount
 							hidden={!isDetailsOpen}
-							className="mt-3 space-y-2 border-t pt-3 text-muted-foreground text-sm"
+							className="text-muted-foreground mt-3 space-y-2 border-t pt-3 text-sm"
 						>
 							<P className="text-sm">
 								{thread.messageCount}{" "}
@@ -400,7 +400,10 @@ export function WorkItemCard({
 								>
 									{item.reasons.map((reason, index) => (
 										<li key={`${index}-${reason}`}>
-											{reason}
+											{/* the stored reason keeps its old word */}
+											{reason === "Suggested by assistant"
+												? "Suggested by your Digital Twin"
+												: reason}
 										</li>
 									))}
 								</ul>

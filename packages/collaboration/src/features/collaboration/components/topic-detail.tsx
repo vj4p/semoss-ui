@@ -1,4 +1,5 @@
 import {
+	ArrowLeft,
 	ChevronDown,
 	ListChecks,
 	LockKeyhole,
@@ -38,7 +39,6 @@ import { TopicSessions } from "@/features/dashboard/topic-sessions";
 import { lexicon } from "@/lib/lexicon";
 import { givenFirst } from "@/lib/person-name";
 import { topicContentsPath } from "@/lib/workspace-paths";
-import { WorkRefreshStatus } from "../live/work-refresh-status";
 import { useWorkUpdates } from "../live/work-updates.context";
 import { useCollaborationSession } from "../state/collaboration-session.context";
 import { memoriesAbout } from "../state/memory";
@@ -60,7 +60,7 @@ import { TopicMatchesDialog } from "./topic-matches-dialog";
 import { TopicPeoplePopover } from "./topic-people-popover";
 import { TopicPersonMenu } from "./topic-person-menu";
 import { TopicThreadRow } from "./topic-thread-row";
-import { useWorkFeed, WorkFilterMenu, WorkItemsList } from "./work-items-feed";
+import { WorkItems } from "./work-items-list";
 
 const LandingChatComposer = lazy(() =>
 	import("@/features/daily-chat/landing-chat-composer").then((module) => ({
@@ -93,7 +93,7 @@ const hintClassName =
 const memberControlClassName =
 	"text-muted-foreground pointer-fine:opacity-0 pointer-fine:group-focus-within/person:opacity-100 pointer-fine:group-hover/person:opacity-100";
 
-/** The tab a link back to the topic asks for in its state; Actions otherwise. */
+/** The tab a link back to the topic asks for in its state; Work items otherwise. */
 function returnTab(state: unknown): string {
 	return typeof state === "object" &&
 		state !== null &&
@@ -102,7 +102,7 @@ function returnTab(state: unknown): string {
 			state.tab === "sessions" ||
 			state.tab === "files")
 		? state.tab
-		: "actions";
+		: "work";
 }
 
 /** One topic workspace for actions, threads, sessions, linked files, and editable context. */
@@ -130,7 +130,6 @@ export function TopicDetail() {
 		id: topicId ?? "",
 	});
 	const [areNotesOpen, setAreNotesOpen] = useState(topicMemories.length > 0);
-	const feed = useWorkFeed({ topicId: topicId ?? "", initialFilter: "open" });
 	if (!topic)
 		return (
 			<CollaborationSurface
@@ -150,18 +149,9 @@ export function TopicDetail() {
 		thread.topicLinks.some((link) => link.topicId === topic.id),
 	);
 	const members = topic.people.filter((person) => person.state === "member");
-	const workItems = state.items.filter(
-		(item) =>
-			(item.status === "open" || item.status === "waiting") &&
-			threads.some(
-				(thread) => thread.id === item.threadId && !thread.muted,
-			),
-	);
 	const accountName =
 		state.accounts.find((account) => account.id === topic.accountId)
 			?.name || "No account";
-	const feedThreadCount = new Set(workItems.map((item) => item.threadId))
-		.size;
 	// the server scores active and dormant topics; samples and isolated pages have no server to ask
 	const canFindConversations =
 		Boolean(updates) && !topic.isSample && canStartAssistant;
@@ -192,6 +182,13 @@ export function TopicDetail() {
 
 	return (
 		<CollaborationPage>
+			<Link
+				to="/work/topics"
+				className="text-muted-foreground hover:text-foreground focus-visible:outline-ring mb-4 inline-flex items-center gap-1.5 rounded-sm text-sm focus-visible:outline-2 focus-visible:outline-offset-2"
+			>
+				<ArrowLeft aria-hidden="true" className="size-4" />
+				Topics
+			</Link>
 			<CollaborationPageHeader
 				titleClassName="font-bold"
 				layoutClassName="flex-col md:flex-row"
@@ -215,13 +212,15 @@ export function TopicDetail() {
 							ref={editButtonRef}
 							variant="ghost"
 							aria-label={`${topic.description}: Edit topic`}
-							className="h-auto min-h-6 max-w-full justify-start whitespace-normal p-0 pl-6 text-left font-normal text-muted-foreground hover:bg-transparent hover:text-foreground"
+							className="text-muted-foreground hover:text-foreground h-auto min-h-6 max-w-full justify-start p-0 pl-6 text-left font-normal whitespace-normal hover:bg-transparent"
 							onClick={(event) => {
 								editButtonRef.current = event.currentTarget;
 								setIsEditing(true);
 							}}
 						>
-							{topic.description}
+							<span className="line-clamp-2">
+								{topic.description}
+							</span>
 						</Button>
 					) : undefined
 				}
@@ -302,20 +301,8 @@ export function TopicDetail() {
 					</div>
 				)}
 			</CollaborationPageHeader>
-			<section aria-label="Topic assistant" className="mb-8 space-y-3">
-				<P className="text-muted-foreground text-sm">
-					{canStartAssistant
-						? "Ask about this topic’s work, people, and emails."
-						: "Set this topic to Active or Dormant to start a chat."}
-				</P>
-				{canStartAssistant && (
-					<Suspense fallback={<output>Loading assistant…</output>}>
-						<LandingChatComposer topicId={topic.id} />
-					</Suspense>
-				)}
-			</section>
 			<div className="grid min-w-0 grid-cols-1 items-start gap-5 xl:grid-cols-3">
-				<div className="min-w-0 space-y-5 xl:col-span-2">
+				<div className="min-w-0 space-y-6 xl:col-span-2">
 					<Card className={cardClassName}>
 						<Tabs
 							value={tab}
@@ -328,15 +315,12 @@ export function TopicDetail() {
 									className={collaborationTabsStyles.list}
 								>
 									<TabsTrigger
-										value="actions"
+										value="work"
 										className={
 											collaborationTabsStyles.trigger
 										}
 									>
-										Actions
-										<span className="text-muted-foreground tabular-nums">
-											{feed.total(undefined)}
-										</span>
+										Work items
 									</TabsTrigger>
 									<TabsTrigger
 										value="threads"
@@ -363,12 +347,6 @@ export function TopicDetail() {
 										Files
 									</TabsTrigger>
 								</TabsList>
-								{tab === "actions" && (
-									<div className="ml-auto flex flex-wrap items-center justify-end gap-3">
-										<WorkRefreshStatus />
-										<WorkFilterMenu feed={feed} />
-									</div>
-								)}
 								{tab === "threads" && threads.length > 0 && (
 									<div className="ml-auto flex flex-wrap items-center justify-end gap-2">
 										{canFindConversations && (
@@ -406,63 +384,29 @@ export function TopicDetail() {
 										</div>
 									)}
 							</div>
-							<TabsContent value="actions" className="mt-0">
-								<WorkItemsList
-									feed={feed}
-									emptyAction={
-										canFindConversations ? (
-											<Button
-												type="button"
-												size="sm"
-												className="pointer-coarse:min-h-11"
-												onClick={(event) =>
-													openMatchReview(
-														event.currentTarget,
-													)
-												}
-											>
-												<Search aria-hidden="true" />
-												Find conversations for this
-												topic
-											</Button>
-										) : undefined
-									}
-								/>
+							<TabsContent value="work" className="mt-0 p-3">
+								<WorkItems topicId={topic.id} />
 							</TabsContent>
 							<TabsContent value="threads" className="mt-0">
 								{/* the tab already says Threads; this line only counts them */}
 								{threads.length > 0 && (
-									<P className="px-4 py-3 text-muted-foreground text-sm tabular-nums md:px-5">
+									<P className="text-muted-foreground px-4 py-3 text-sm tabular-nums md:px-5">
 										{threads.length}{" "}
 										{threads.length === 1
 											? "thread"
 											: "threads"}
-										{feedThreadCount > 0 && (
-											<>
-												{" \u00b7 "}
-												<span>
-													{feedThreadCount} in your
-													feed
-												</span>
-											</>
-										)}
 									</P>
 								)}
 								{threads.length ? (
 									<ul
 										aria-label="Topic threads"
-										className="divide-y divide-border border-t"
+										className="divide-border divide-y border-t"
 									>
 										{threads.map((thread) => (
 											<TopicThreadRow
 												key={thread.id}
 												thread={thread}
 												topicId={topic.id}
-												items={workItems.filter(
-													(item) =>
-														item.threadId ===
-														thread.id,
-												)}
 											/>
 										))}
 									</ul>
@@ -515,10 +459,36 @@ export function TopicDetail() {
 							</TabsContent>
 						</Tabs>
 					</Card>
+					<section
+						aria-label="Ask Your Digital Twin About This Topic"
+						className="space-y-3"
+					>
+						<div className="space-y-1">
+							<H2 className="font-display text-base font-semibold">
+								Ask about this topic
+							</H2>
+							<P className="text-muted-foreground text-sm">
+								{canStartAssistant
+									? "Ask about this topic's work, people, and emails."
+									: "Set this topic to Active or Dormant to start a chat."}
+							</P>
+						</div>
+						{canStartAssistant && (
+							<Suspense
+								fallback={
+									<output>
+										Loading your Digital Twin...
+									</output>
+								}
+							>
+								<LandingChatComposer topicId={topic.id} />
+							</Suspense>
+						)}
+					</section>
 				</div>
 				<aside
 					aria-label="Topic context"
-					className="min-w-0 divide-y divide-border xl:pt-1 [&>section:first-of-type]:pt-0 [&>section]:py-6"
+					className="divide-border min-w-0 divide-y xl:pt-1 [&>section]:py-6 [&>section:first-of-type]:pt-0"
 				>
 					<section aria-labelledby={`${fieldId}-people`}>
 						<div>
@@ -530,7 +500,7 @@ export function TopicDetail() {
 									>
 										People
 									</H2>
-									<Small className="font-normal text-muted-foreground tabular-nums">
+									<Small className="text-muted-foreground font-normal tabular-nums">
 										{members.length}
 									</Small>
 								</div>
@@ -568,7 +538,7 @@ export function TopicDetail() {
 													className={
 														membership === "member"
 															? "sr-only"
-															: "font-medium text-sm"
+															: "text-sm font-medium"
 													}
 												>
 													{title}
@@ -622,7 +592,7 @@ export function TopicDetail() {
 																		/>
 																		<div className="min-w-0 flex-1">
 																			<Link
-																				className="break-words font-medium text-sm hover:underline"
+																				className="text-sm font-medium break-words hover:underline"
 																				to={`/brain/people/${encodeURIComponent(person.id)}`}
 																			>
 																				{givenFirst(
@@ -643,14 +613,14 @@ export function TopicDetail() {
 																					person
 																				}
 																			/>
-																			<Small className="block font-normal text-muted-foreground text-xs leading-5">
+																			<Small className="text-muted-foreground block text-xs leading-5 font-normal">
 																				{(membership ===
 																					"suggested" &&
 																					member.reason) ||
 																					`On ${personThreads} ${personThreads === 1 ? "thread" : "threads"}`}
 																				<span>
 																					{member.role
-																						? ` · ${member.role}`
+																						? ` \u00b7 ${member.role}`
 																						: ""}
 																				</span>
 																			</Small>
@@ -705,7 +675,7 @@ export function TopicDetail() {
 															);
 														})}
 													{!rows.length && (
-														<Small className="font-normal text-muted-foreground text-xs">
+														<Small className="text-muted-foreground text-xs font-normal">
 															No one added yet.
 														</Small>
 													)}
@@ -713,7 +683,7 @@ export function TopicDetail() {
 														<Button
 															variant="ghost"
 															size="sm"
-															className="-ml-2 mt-1 font-normal text-muted-foreground"
+															className="text-muted-foreground mt-1 -ml-2 font-normal"
 															onClick={() =>
 																setShowAllSuggested(
 																	true,
@@ -739,12 +709,12 @@ export function TopicDetail() {
 									id={`${fieldId}-assistant-context`}
 									className={contextHeadingClassName}
 								>
-									Assistant
+									Your Digital Twin
 								</H2>
 							</div>
 							<div className="space-y-3">
 								<div className="flex items-center justify-between gap-2">
-									<H3 className="font-medium text-sm">
+									<H3 className="text-sm font-medium">
 										Keywords
 									</H3>
 									<Popover>
@@ -788,7 +758,7 @@ export function TopicDetail() {
 											<Badge
 												key={word}
 												variant="outline"
-												className="max-w-full gap-1 whitespace-normal break-all pr-1 font-normal"
+												className="max-w-full gap-1 pr-1 font-normal break-all whitespace-normal"
 											>
 												{word}
 												<Button
@@ -812,7 +782,7 @@ export function TopicDetail() {
 													}
 													variant="ghost"
 													size="icon-sm"
-													className="size-6 rounded-full text-muted-foreground"
+													className="text-muted-foreground size-6 rounded-full"
 												>
 													<X
 														className="size-3"
@@ -836,7 +806,7 @@ export function TopicDetail() {
 										{topic.calendarSeries.map((series) => (
 											<P
 												key={series}
-												className="break-words text-sm"
+												className="text-sm break-words"
 											>
 												{series}
 											</P>
@@ -863,7 +833,7 @@ export function TopicDetail() {
 												aria-hidden="true"
 												className="-rotate-90 group-data-[state=open]:rotate-0"
 											/>
-											Notes for the assistant
+											Notes for Your Digital Twin
 										</Button>
 									</CollapsibleTrigger>
 									<CollapsibleContent
@@ -873,7 +843,7 @@ export function TopicDetail() {
 									>
 										<MemoryList
 											memories={topicMemories}
-											emptyText="Notes here help the assistant with this topic and its threads."
+											emptyText="Notes here help your Digital Twin with this topic and its threads."
 											addLabel="New note"
 											about={{
 												type: "topic",
@@ -920,7 +890,7 @@ export function TopicDetail() {
 							>
 								<SelectTrigger
 									id={`${fieldId}-topic-status`}
-									className="h-8 w-auto gap-2 border-0 bg-transparent px-2 text-muted-foreground shadow-none hover:bg-muted hover:text-foreground dark:bg-transparent"
+									className="text-muted-foreground hover:bg-muted hover:text-foreground h-8 w-auto gap-2 border-0 bg-transparent px-2 shadow-none dark:bg-transparent"
 								>
 									<span
 										aria-hidden="true"
@@ -955,8 +925,8 @@ export function TopicDetail() {
 							<Button
 								variant="ghost"
 								size="sm"
-								aria-label={`${topic.kind} · ${accountName}: Edit topic kind and account`}
-								className="h-auto min-h-8 max-w-full font-normal text-muted-foreground"
+								aria-label={`${topic.kind} \u00b7 ${accountName}: Edit topic kind and account`}
+								className="text-muted-foreground h-auto min-h-8 max-w-full font-normal"
 								onClick={(event) => {
 									editButtonRef.current = event.currentTarget;
 									setIsEditing(true);
@@ -964,17 +934,17 @@ export function TopicDetail() {
 							>
 								<LockKeyhole
 									aria-hidden="true"
-									className="shrink-0 text-muted-foreground"
+									className="text-muted-foreground shrink-0"
 								/>
-								<span className="min-w-0 whitespace-normal break-words text-left">
+								<span className="min-w-0 text-left break-words whitespace-normal">
 									<span className="capitalize">
 										{topic.kind}
 									</span>{" "}
-									· {accountName}
+									{"\u00b7"} {accountName}
 								</span>
 								<ChevronDown
 									aria-hidden="true"
-									className="shrink-0 text-muted-foreground"
+									className="text-muted-foreground shrink-0"
 								/>
 							</Button>
 						</div>

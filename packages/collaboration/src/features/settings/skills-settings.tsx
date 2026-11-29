@@ -55,13 +55,13 @@ export function SkillsSettings() {
 		<section className="min-w-0" aria-labelledby={`${id}-title`}>
 			<Card className="gap-0 p-5 shadow-none">
 				<header className="space-y-2 border-b pb-4">
-					<H2 id={`${id}-title`} className="font-medium text-xl">
+					<H2 id={`${id}-title`} className="text-xl font-medium">
 						Skills
 					</H2>
-					<P className="text-base text-muted-foreground">
-						Instructions you saved with your assistant, such as how
-						you like a summary written. Turn one on to use it in all
-						your chats. Routines choose their own skills in
+					<P className="text-muted-foreground text-base">
+						Instructions you saved with your Digital Twin, such as
+						how you like a summary written. Turn one on to use it in
+						all your chats. Routines choose their own skills in
 						Routines.
 					</P>
 				</header>
@@ -89,12 +89,12 @@ export function SkillsSettings() {
 						</AlertDescription>
 					</Alert>
 				) : parsed.data.skills.length === 0 ? (
-					<P className="pt-4 text-base text-muted-foreground">
-						No skills yet. Try asking your assistant: "Make a skill
-						for how I like client summaries."
+					<P className="text-muted-foreground pt-4 text-base">
+						No skills yet. Try asking your Digital Twin: "Make a
+						skill for how I like client summaries."
 					</P>
 				) : (
-					<ul className="divide-y divide-border">
+					<ul className="divide-border divide-y">
 						{parsed.data.skills.map((skill) => (
 							<li
 								key={skill.id}
@@ -104,14 +104,14 @@ export function SkillsSettings() {
 									<Label
 										id={`${id}-${skill.id}-name`}
 										htmlFor={`${id}-${skill.id}`}
-										className="font-medium text-base"
+										className="text-base font-medium"
 									>
 										{skill.name}
 									</Label>
 									{skill.description && (
 										<P
 											id={`${id}-${skill.id}-description`}
-											className="text-base text-muted-foreground"
+											className="text-muted-foreground text-base"
 										>
 											{skill.description}
 										</P>

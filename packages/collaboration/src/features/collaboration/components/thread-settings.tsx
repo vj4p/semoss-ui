@@ -204,7 +204,7 @@ export function ThreadSettings({
 									<div className="min-w-0 flex-1">
 										<Link
 											className={cn(
-												"break-words font-medium text-sm hover:text-primary-text hover:underline",
+												"hover:text-primary-text text-sm font-medium break-words hover:underline",
 												(!participant.included ||
 													person?.neverIngest) &&
 													"text-muted-foreground",
@@ -216,7 +216,7 @@ export function ThreadSettings({
 												participant.email ||
 												"Unknown participant"}
 										</Link>
-										<Small className="mt-1 text-muted-foreground text-xs leading-relaxed">
+										<Small className="text-muted-foreground mt-1 text-xs leading-relaxed">
 											{participant.included &&
 											!person?.neverIngest
 												? participant.role
@@ -229,7 +229,7 @@ export function ThreadSettings({
 											!person?.neverIngest
 										}
 										disabled={person?.neverIngest}
-										aria-label={`Include ${person?.name || "participant"} in assistant context`}
+										aria-label={`Include ${person?.name || "participant"} in what your Digital Twin reads`}
 										onCheckedChange={(included) =>
 											dispatch({
 												type: "thread.participant",

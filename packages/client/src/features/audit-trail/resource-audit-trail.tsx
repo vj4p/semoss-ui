@@ -142,13 +142,16 @@ export function ResourceAuditTrail({
 				</Alert>
 			) : (
 				<section
-					className="min-w-0 overflow-x-auto"
+					className="focus-visible:outline-ring min-w-0 overflow-x-auto focus-visible:outline-2"
 					aria-label="Audit events"
 					// biome-ignore lint/a11y/noNoninteractiveTabindex: Keyboard users need to scroll this bounded table region.
 					tabIndex={0}
 					aria-busy={isLoading}
 				>
-					<Table>
+					<Table
+						className="min-w-max"
+						wrapperClassName="overflow-visible"
+					>
 						<TableHeader>
 							<TableRow>
 								{columns.map((column) => (
@@ -210,7 +213,7 @@ export function ResourceAuditTrail({
 						<TableBody>
 							{events.map((event) => (
 								<TableRow key={event.EVENT_ID}>
-									<TableCell className="whitespace-nowrap text-sm">
+									<TableCell className="text-sm whitespace-nowrap">
 										{formatAuditTime(event.EVENT_TIME)}
 									</TableCell>
 									<TableCell className="max-w-56">
@@ -263,7 +266,7 @@ export function ResourceAuditTrail({
 								<TableRow>
 									<TableCell
 										colSpan={7}
-										className="h-32 text-center text-muted-foreground"
+										className="text-muted-foreground h-32 text-center"
 									>
 										{isLoading
 											? "Loading audit events..."

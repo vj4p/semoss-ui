@@ -1,4 +1,11 @@
-import { BookOpen, Brain, FolderOpen, Tags, Timer } from "lucide-react";
+import {
+	BookOpen,
+	Brain,
+	FolderOpen,
+	Network,
+	Tags,
+	Timer,
+} from "lucide-react";
 import type { ToolViewProps } from "@semoss/shared";
 import { Alert, AlertDescription, H4, Muted, Spinner } from "@semoss/ui/next";
 import {
@@ -22,6 +29,7 @@ import { ToolResultDetails } from "./tool-result-details";
 import { ToolResultList } from "./tool-result-list";
 
 const FAMILY_ICONS = {
+	people: Network,
 	calendar: OutlookCalendarIcon,
 	topics: Tags,
 	mail: OutlookIcon,
@@ -67,9 +75,9 @@ export function CollaborationToolView(props: ToolViewProps) {
 			<div className="flex min-w-0 items-center gap-2">
 				<Icon
 					aria-hidden="true"
-					className="size-5 shrink-0 text-muted-foreground"
+					className="text-muted-foreground size-5 shrink-0"
 				/>
-				<H4 className="break-words font-medium text-sm">
+				<H4 className="text-sm font-medium break-words">
 					{definition.title}
 				</H4>
 			</div>
@@ -84,7 +92,7 @@ export function CollaborationToolView(props: ToolViewProps) {
 			) : call.status === "declined" ? (
 				<Muted className="text-sm">This action was not run.</Muted>
 			) : isActive ? (
-				<output className="flex min-h-24 items-center gap-2 text-muted-foreground text-sm">
+				<output className="text-muted-foreground flex min-h-24 items-center gap-2 text-sm">
 					<Spinner
 						aria-hidden="true"
 						className="size-4 motion-reduce:animate-none"
@@ -118,7 +126,7 @@ export function CollaborationToolView(props: ToolViewProps) {
 					)}
 					{details && Object.keys(details).length > 0 && (
 						<details>
-							<summary className="cursor-pointer rounded-sm py-2 font-medium text-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring">
+							<summary className="focus-visible:ring-ring cursor-pointer rounded-sm py-2 text-sm font-medium focus-visible:ring-2 focus-visible:outline-none">
 								Result details
 							</summary>
 							<div className="mt-3">

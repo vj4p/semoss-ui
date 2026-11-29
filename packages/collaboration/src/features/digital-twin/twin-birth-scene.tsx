@@ -12,7 +12,7 @@ const RIPPLE_DELAYS = ["0s", "-1.2s", "-2.4s"];
 interface TwinBirthSceneProps {
 	/** The twin's name, as the headline says it. */
 	name: string;
-	/** The twin's image, if one was chosen. */
+	/** What stands at the centre: the twin's image if one was chosen, or a person's own photo in a scene about them. Without one, or when it cannot be loaded, the name's initials do. */
 	image?: string;
 	/** What the server is doing, in order; once every step is done the twin is ready. */
 	steps: { id: string; label: string; state: "done" | "active" | "todo" }[];
@@ -20,6 +20,12 @@ interface TwinBirthSceneProps {
 	parts: { id: string; icon: ReactNode; isLanded: boolean }[];
 	/** Where to go from here, shown in place of the steps once the twin is ready. */
 	children: ReactNode;
+	/**
+	 * What the headline says while the steps run and once they are done, for a
+	 * scene that is not a twin being made. It is set in the page's own type,
+	 * without the display face a new twin is announced in.
+	 */
+	headline?: { working: string; ready: string };
 }
 
 /**
@@ -34,6 +40,7 @@ export function TwinBirthScene({
 	steps,
 	parts,
 	children,
+	headline,
 }: TwinBirthSceneProps) {
 	const heading = useRef<HTMLHeadingElement>(null);
 	// the button that started this is gone by now, so focus goes to what replaced it
@@ -56,7 +63,7 @@ export function TwinBirthScene({
 			>
 				<div
 					className={cn(
-						"absolute inset-0 m-auto size-48 rounded-full bg-conic from-primary via-chart-2 to-primary opacity-40 blur-2xl dark:opacity-50",
+						"from-primary via-chart-2 to-primary absolute inset-0 m-auto size-48 rounded-full bg-conic opacity-40 blur-2xl dark:opacity-50",
 						// every loop ends with the work: a finished twin holds still
 						!isReady && "room-loading-aura",
 					)}
@@ -66,16 +73,16 @@ export function TwinBirthScene({
 						RIPPLE_DELAYS.map((delay) => (
 							<span
 								key={delay}
-								className="room-loading-ripple absolute inset-0 m-auto size-56 rounded-full border-2 border-primary/40"
+								className="room-loading-ripple border-primary/40 absolute inset-0 m-auto size-56 rounded-full border-2"
 								style={
 									{ "--ripple-delay": delay } as CSSProperties
 								}
 							/>
 						))}
-					<span className="absolute inset-0 m-auto size-56 rounded-full border border-primary/25" />
+					<span className="border-primary/25 absolute inset-0 m-auto size-56 rounded-full border" />
 					<span
 						className={cn(
-							"absolute inset-0 m-auto size-72 rounded-full border border-primary/20 border-dashed",
+							"border-primary/20 absolute inset-0 m-auto size-72 rounded-full border border-dashed",
 							!isReady && "room-loading-drift",
 						)}
 					/>
@@ -84,7 +91,7 @@ export function TwinBirthScene({
 						<div
 							key={landed}
 							className={cn(
-								"grid size-full place-items-center rounded-full shadow-primary/30 shadow-xl",
+								"shadow-primary/30 grid size-full place-items-center rounded-full shadow-xl",
 								landed > 0 && "room-loading-absorb",
 							)}
 						>
@@ -111,7 +118,7 @@ export function TwinBirthScene({
 								data-docked={part.isLanded ? "" : undefined}
 							>
 								<div className="room-loading-chip size-10">
-									<span className="room-loading-bubble grid size-10 place-items-center rounded-full bg-card text-primary shadow-md ring-1 ring-border">
+									<span className="room-loading-bubble bg-card text-primary ring-border grid size-10 place-items-center rounded-full shadow-md ring-1">
 										{part.icon}
 									</span>
 								</div>
@@ -128,9 +135,14 @@ export function TwinBirthScene({
 					<H1
 						ref={heading}
 						tabIndex={-1}
-						className="wrap-anywhere rounded-sm font-display font-medium text-3xl leading-tight focus-visible:outline-2 focus-visible:outline-ring focus-visible:outline-offset-4"
+						className={cn(
+							"focus-visible:outline-ring rounded-sm text-3xl leading-tight font-medium wrap-anywhere focus-visible:outline-2 focus-visible:outline-offset-4",
+							!headline && "font-display",
+						)}
 					>
-						{isReady ? `Meet ${name}` : `Bringing ${name} to life`}
+						{isReady
+							? (headline?.ready ?? `Meet ${name}`)
+							: (headline?.working ?? `Bringing ${name} to life`)}
 					</H1>
 					{activeIndex >= 0 && (
 						<span className="sr-only">

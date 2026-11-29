@@ -130,7 +130,7 @@ export function TopicPeoplePopover({ topic }: { topic: Topic }) {
 					variant="ghost"
 					size="icon-sm"
 					aria-label="Add people"
-					className="pointer-coarse:min-h-11 shrink-0 text-muted-foreground"
+					className="text-muted-foreground shrink-0 pointer-coarse:min-h-11"
 				>
 					<Plus aria-hidden="true" />
 				</Button>
@@ -146,7 +146,7 @@ export function TopicPeoplePopover({ topic }: { topic: Topic }) {
 				<PeoplePickerPanel
 					fieldId={fieldId}
 					title="Add people"
-					description="Ignore keeps someone's messages in this topic's threads out of Work and the assistant."
+					description="Ignore keeps someone's messages in this topic's threads out of Work and away from your Digital Twin."
 					query={query}
 					onQuery={setQuery}
 					searchRef={searchRef}
@@ -168,7 +168,7 @@ export function TopicPeoplePopover({ topic }: { topic: Topic }) {
 						return (
 							<>
 								{ignored.has(person.id) ? (
-									<Small className="px-2 font-normal text-muted-foreground text-xs">
+									<Small className="text-muted-foreground px-2 text-xs font-normal">
 										Ignored
 									</Small>
 								) : (
@@ -180,7 +180,7 @@ export function TopicPeoplePopover({ topic }: { topic: Topic }) {
 											aria-label={`Ignore ${name} in this topic`}
 											className={cn(
 												peoplePickerRowButtonClassName,
-												"font-normal text-muted-foreground",
+												"text-muted-foreground font-normal",
 											)}
 											onClick={() => ignore(person)}
 										>

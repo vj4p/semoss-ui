@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useId, useRef, useState } from "react";
+import { Link } from "react-router";
 import { useInsight } from "@semoss/sdk/react";
 import {
 	Alert,
@@ -24,10 +25,10 @@ import {
 	SelectValue,
 	Switch,
 } from "@semoss/ui/next";
-import { StyleSettings } from "@/features/collaboration/components/style-settings";
 import { useCollaborationSession } from "@/features/collaboration/state/collaboration-session.context";
 import { SignatureFrame } from "@/features/connectors/components/draft-look";
 import { sanitizeDraftHtml } from "@/features/email/email-html";
+import { personaPath } from "@/lib/workspace-paths";
 import {
 	createDraftFolder,
 	type DraftFolder,
@@ -49,7 +50,7 @@ const FONTS = [
 ];
 const SIZES = [9, 10, 11, 12, 14, 16];
 
-/** How the assistant writes your email: style, font, signature, and the Outlook folder drafts are left in. */
+/** How your email drafts look and where they are left: font, signature, and the Outlook folder. How you write is the persona's. */
 export function EmailSettings() {
 	const { actions } = useInsight();
 	const { state, dispatch } = useCollaborationSession();
@@ -93,20 +94,24 @@ export function EmailSettings() {
 		<section className="min-w-0" aria-labelledby={`${fieldId}-title`}>
 			<Card className="gap-5 p-5 shadow-none">
 				<header className="space-y-2 border-b pb-4">
-					<H2 id={`${fieldId}-title`} className="font-medium text-xl">
+					<H2 id={`${fieldId}-title`} className="text-xl font-medium">
 						Email
 					</H2>
-					<P className="text-base text-muted-foreground">
-						How the assistant writes email as you, how drafts look,
-						and where they are left in Outlook. Nothing is sent
-						until you send it.
+					<P className="text-muted-foreground text-base">
+						How drafts look and where they are left in Outlook.
+						Nothing is sent until you send it. How you write is
+						under{" "}
+						<Link
+							to={personaPath()}
+							className="text-foreground focus-visible:outline-ring rounded-sm font-medium underline underline-offset-4 focus-visible:outline-2"
+						>
+							Persona
+						</Link>
+						.
 					</P>
 				</header>
-				{state.liveProfile && (
-					<StyleSettings profile={state.liveProfile} />
-				)}
 				<DraftLook isLive={isLive} />
-				<div className="space-y-2 border-border border-t pt-5">
+				<div className="border-border space-y-2 border-t pt-5">
 					<Label htmlFor={`${fieldId}-folder`}>Draft folder</Label>
 					<Select
 						value={draftFolderId || DEFAULT_FOLDER}
@@ -243,11 +248,11 @@ function DraftLook({ isLive }: { isLive: boolean }) {
 
 	return (
 		<section
-			className="space-y-4 border-border border-t pt-5"
+			className="border-border space-y-4 border-t pt-5"
 			aria-labelledby={`${fieldId}-title`}
 		>
 			<div className="space-y-1">
-				<H3 id={`${fieldId}-title`} className="font-medium text-base">
+				<H3 id={`${fieldId}-title`} className="text-base font-medium">
 					Font and signature
 				</H3>
 				<P className="text-muted-foreground text-sm">
@@ -377,7 +382,7 @@ function DraftLook({ isLive }: { isLive: boolean }) {
 				)}
 			</div>
 			{notice && (
-				<output className="block text-muted-foreground text-sm">
+				<output className="text-muted-foreground block text-sm">
 					{notice}
 				</output>
 			)}
@@ -441,7 +446,7 @@ function PasteSignatureDialog({
 					onInput={() =>
 						setHasContent(Boolean(box.current?.textContent?.trim()))
 					}
-					className="min-h-32 rounded-md border bg-white p-3 text-black outline-none focus-visible:ring-2 focus-visible:ring-ring"
+					className="focus-visible:ring-ring min-h-32 rounded-md border bg-white p-3 text-black outline-none focus-visible:ring-2"
 				/>
 				<DialogFooter>
 					<Button

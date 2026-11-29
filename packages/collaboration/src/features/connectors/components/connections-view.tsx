@@ -131,7 +131,7 @@ function Row({
 				{/* the logo sits in the title line, so the text keeps its full width on a phone */}
 				<Small
 					id={titleId}
-					className="flex items-center gap-2 font-medium text-sm"
+					className="flex items-center gap-2 text-sm font-medium"
 				>
 					{Icon && <Icon />}
 					{title}
@@ -246,13 +246,13 @@ export function ConnectionsView() {
 			<Card className="gap-0 p-5 shadow-none">
 				<header className="flex flex-wrap items-start justify-between gap-4 border-b pb-4">
 					<div className="min-w-0">
-						<H2 className="font-medium text-xl">Microsoft 365</H2>
+						<H2 className="text-xl font-medium">Microsoft 365</H2>
 						<P className="text-muted-foreground">
 							{!connection
 								? "Checking your connection..."
 								: microsoft?.signedIn
 									? `Signed in as ${microsoft.account ?? "your Microsoft account"}.`
-									: "Not connected. Connect to let the assistant read your mail, Teams chats and calendar."}
+									: "Not connected. Connect so your mail, Teams chats and calendar can be read."}
 						</P>
 						{connection?.mailbox && (
 							<P className="text-muted-foreground text-sm">
@@ -354,10 +354,9 @@ export function ConnectionsView() {
 
 			<Card className="gap-0 p-5 shadow-none">
 				<header className="space-y-1 border-b pb-4">
-					<H2 className="font-medium text-xl">Automatic updates</H2>
+					<H2 className="text-xl font-medium">Automatic updates</H2>
 					<P className="text-muted-foreground">
-						How new mail reaches the assistant without you pressing
-						Refresh.
+						How new mail comes in without you pressing Refresh.
 					</P>
 				</header>
 				<div className="divide-y">
@@ -543,7 +542,7 @@ export function ConnectionsView() {
 						}
 					/>
 					{lookResult && (
-						<output className="block pb-3 text-muted-foreground text-sm">
+						<output className="text-muted-foreground block pb-3 text-sm">
 							{lookResult}
 						</output>
 					)}

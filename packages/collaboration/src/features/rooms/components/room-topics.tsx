@@ -137,9 +137,9 @@ export function RoomTopics({
 							</TooltipTrigger>
 							<TooltipContent>
 								{suggested
-									? `The assistant thinks this chat is about ${topic.name}`
+									? `Suggested: this chat may be about ${topic.name}`
 									: byBrain
-										? `The assistant tagged this chat ${topic.name}; remove it if that is wrong`
+										? `Tagged ${topic.name} automatically; remove it if that is wrong`
 										: `This chat is about ${topic.name}`}
 							</TooltipContent>
 						</Tooltip>
@@ -148,7 +148,7 @@ export function RoomTopics({
 								type="button"
 								variant="ghost"
 								size="icon-sm"
-								className="size-6 text-muted-foreground"
+								className="text-muted-foreground size-6"
 								aria-label={`Accept ${topic.short}`}
 								onClick={() => void change(t.topicId, false)}
 							>
@@ -164,7 +164,7 @@ export function RoomTopics({
 						type="button"
 						variant="ghost"
 						size="sm"
-						className="h-7 shrink-0 gap-1 px-2 text-muted-foreground"
+						className="text-muted-foreground h-7 shrink-0 gap-1 px-2"
 						aria-label="Add a topic to this chat"
 					>
 						<Plus aria-hidden="true" className="size-3.5" />
@@ -179,7 +179,7 @@ export function RoomTopics({
 					aria-label="Add a topic"
 				>
 					{choices.length === 0 ? (
-						<p className="px-2 py-1.5 text-muted-foreground text-sm">
+						<p className="text-muted-foreground px-2 py-1.5 text-sm">
 							No other topics
 						</p>
 					) : (
@@ -188,7 +188,7 @@ export function RoomTopics({
 								key={topic.id}
 								type="button"
 								variant="ghost"
-								className="h-8 w-full justify-start px-2 font-normal text-sm"
+								className="h-8 w-full justify-start px-2 text-sm font-normal"
 								onClick={() => {
 									setOpen(false);
 									void change(topic.id, false);

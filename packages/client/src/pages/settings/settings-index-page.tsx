@@ -15,6 +15,7 @@ import {
 	Landmark,
 	LayoutGrid,
 	Link2,
+	Network,
 	Palette,
 	ScrollText,
 	SearchIcon,
@@ -108,34 +109,9 @@ const CardMapper: Record<string, CardConfig> = {
 		icon: <Landmark className={ICON_CLASS} />,
 		className: "bg-chart-2/10 text-chart-2",
 	},
-	"Database Settings": {
-		icon: <Database className={ICON_CLASS} />,
+	"All Resource Delegated Access": {
+		icon: <Network className={ICON_CLASS} />,
 		className: "bg-chart-2/10 text-chart-2",
-	},
-	"Model Settings": {
-		icon: <Cpu className={ICON_CLASS} />,
-		className: "bg-primary/10 text-primary-text",
-	},
-	"Storage Settings": {
-		icon: <Archive className={ICON_CLASS} />,
-		className: "bg-chart-2/10 text-chart-2",
-	},
-	"App, Agent, & Skill Settings": {
-		icon: <LayoutGrid className={ICON_CLASS} />,
-		className: "bg-chart-3/10 text-chart-3",
-		label: "App, Agent, & Skill Settings",
-	},
-	"Vector Settings": {
-		icon: <Bolt className={ICON_CLASS} />,
-		className: "bg-chart-3/10 text-chart-3",
-	},
-	"Function Settings": {
-		icon: <Sigma className={ICON_CLASS} />,
-		className: "bg-chart-5/10 text-chart-5",
-	},
-	"Guardrail Settings": {
-		icon: <ShieldCheck className={ICON_CLASS} />,
-		className: "bg-primary/10 text-primary-text",
 	},
 	"Member Settings": {
 		icon: <Users2 className={ICON_CLASS} />,
@@ -187,6 +163,10 @@ const CardMapper: Record<string, CardConfig> = {
 	},
 	"My Teams": {
 		icon: <Users2 className={ICON_CLASS} />,
+		className: "bg-chart-3/10 text-chart-3",
+	},
+	"Resource Delegated Access": {
+		icon: <Network className={ICON_CLASS} />,
 		className: "bg-chart-3/10 text-chart-3",
 	},
 	"Service Accounts": {
@@ -254,7 +234,7 @@ export const SettingsIndexPage = () => {
 				<InputGroup className="flex-1">
 					<InputGroupAddon>
 						<SearchIcon
-							className="size-4 text-muted-foreground"
+							className="text-muted-foreground size-4"
 							aria-hidden="true"
 						/>
 					</InputGroupAddon>
@@ -283,7 +263,7 @@ export const SettingsIndexPage = () => {
 			{sections.length === 0 ? (
 				<output className="flex w-full flex-col items-center gap-2 px-2 py-12 text-center">
 					<H3 className="text-xl">No settings match</H3>
-					<P className="max-w-prose text-muted-foreground text-sm">
+					<P className="text-muted-foreground max-w-prose text-sm">
 						Nothing matches "{search.trim()}". Try a different
 						search.
 					</P>
@@ -321,9 +301,9 @@ export const SettingsIndexPage = () => {
 								data-testid={formatToDataTestId(
 									`settingsIndexPage-${card.title}-card`,
 								)}
-								className="min-w-0 rounded-xl focus-visible:outline-2 focus-visible:outline-ring"
+								className="focus-visible:outline-ring min-w-0 rounded-xl focus-visible:outline-2"
 							>
-								<Card className="h-full w-full gap-4 py-4 hover:bg-accent/50">
+								<Card className="hover:bg-accent/50 h-full w-full gap-4 py-4">
 									<CardContent>
 										<div className="flex flex-col items-start gap-3">
 											<div className="flex items-center gap-2">

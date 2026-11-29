@@ -10,11 +10,11 @@ export function RulesSettings() {
 		<section className="min-w-0" aria-labelledby={titleId}>
 			<Card className="gap-5 p-5 shadow-none">
 				<header className="space-y-2 border-b pb-4">
-					<H2 id={titleId} className="font-medium text-xl">
+					<H2 id={titleId} className="text-xl font-medium">
 						Rules
 					</H2>
-					<P className="text-base text-muted-foreground">
-						Manage exclusions from future assistant context and your
+					<P className="text-muted-foreground text-base">
+						Manage what is kept from your Digital Twin, and your
 						filing preferences.
 					</P>
 				</header>

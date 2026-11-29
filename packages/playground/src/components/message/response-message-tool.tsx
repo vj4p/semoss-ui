@@ -97,13 +97,17 @@ export const ResponseMessageTool = observer(
 		const cancelled = tool.status === "CANCELLED";
 		const running = tool.status === "LOADING";
 		const succeeded = tool.status === "SUCCESS";
-		// the arrow shows or hides the tool in the chat; the sidebar button moves it out and back
+		// the row opens the tool where it is placed and hides it from the chat; the sidebar button moves it out and back
 		const isOpenInline = tool.isOpen && tool.display === "inline";
 		const showDecision = shouldShowInlineDecision && !isDecisionCollapsed;
 		const isExpanded = isOpenInline || showDecision;
 		const isActive = isExpanded || (isOpenInSidebar && isSidebarActive);
 		// mobile keeps tools inline, but a tool already in the drawer can come back
 		const canUseSidebar = !isMobile || isOpenInSidebar;
+		const opensInSidebar =
+			!isMobile &&
+			!shouldShowInlineDecision &&
+			tool.display === "sidebar";
 		// Agent runs own their cancellation lifecycle. Never write a legacy tool result into an active run.
 		const canCancel =
 			!succeeded &&
@@ -123,7 +127,9 @@ export const ResponseMessageTool = observer(
 							: t("status.queued");
 		const openAction = isExpanded
 			? t("actions.collapse")
-			: t("actions.openInline");
+			: opensInSidebar
+				? t("actions.openInSidebar")
+				: t("actions.openInline");
 		const sidebarAction = isOpenInSidebar
 			? t("actions.openInline")
 			: t("actions.openInSidebar");
@@ -153,7 +159,8 @@ export const ResponseMessageTool = observer(
 			}
 			setIsDecisionCollapsed(false);
 			// a pending decision already renders inline once it is uncollapsed
-			if (!shouldShowInlineDecision) tool.openTool("inline");
+			if (!shouldShowInlineDecision)
+				tool.openTool(opensInSidebar ? "sidebar" : "inline");
 		};
 		const handleSidebar = () => {
 			if (isOpenInSidebar) {
@@ -178,7 +185,7 @@ export const ResponseMessageTool = observer(
 		return (
 			<div
 				className={cn(
-					"min-w-0 rounded-lg bg-accent/60 transition-colors hover:bg-accent dark:bg-accent/30 dark:hover:bg-accent/50",
+					"bg-accent/60 hover:bg-accent dark:bg-accent/30 dark:hover:bg-accent/50 min-w-0 rounded-lg transition-colors",
 					isLarge && "border",
 					isActive &&
 						"bg-accent hover:bg-accent dark:bg-accent/70 dark:hover:bg-accent/70",
@@ -189,14 +196,14 @@ export const ResponseMessageTool = observer(
 						variant="ghost"
 						size="sm"
 						onClick={handleToggle}
-						className="h-auto min-h-8 min-w-0 flex-1 justify-start gap-2 whitespace-normal px-2 py-1 text-start hover:bg-transparent dark:hover:bg-transparent"
-						aria-expanded={isExpanded}
+						className="h-auto min-h-8 min-w-0 flex-1 justify-start gap-2 px-2 py-1 text-start whitespace-normal hover:bg-transparent dark:hover:bg-transparent"
+						aria-expanded={opensInSidebar ? undefined : isExpanded}
 						aria-label={`${tool.displayName}: ${status}. ${openAction}`}
 					>
 						<span
 							aria-hidden="true"
 							className={cn(
-								"shrink-0 text-muted-foreground",
+								"text-muted-foreground shrink-0",
 								succeeded && "text-success",
 								failed && "text-destructive/60",
 							)}
@@ -212,20 +219,22 @@ export const ResponseMessageTool = observer(
 							)}
 						</span>
 						<span className="flex min-w-0 flex-1 flex-wrap items-baseline gap-x-2">
-							<span className="min-w-0 max-w-full break-words text-sm">
+							<span className="max-w-full min-w-0 text-sm break-words">
 								{tool.displayName}
 							</span>
-							<span className="min-w-0 max-w-full break-words font-normal text-muted-foreground text-xs">
+							<span className="text-muted-foreground max-w-full min-w-0 text-xs font-normal break-words">
 								{status}
 							</span>
 						</span>
-						<ChevronDownIcon
-							aria-hidden="true"
-							className={cn(
-								"size-4 shrink-0 text-muted-foreground transition-transform motion-reduce:transition-none",
-								isExpanded && "rotate-180",
-							)}
-						/>
+						{!opensInSidebar && (
+							<ChevronDownIcon
+								aria-hidden="true"
+								className={cn(
+									"text-muted-foreground size-4 shrink-0 transition-transform motion-reduce:transition-none",
+									isExpanded && "rotate-180",
+								)}
+							/>
+						)}
 					</Button>
 					{canUseSidebar && (
 						<Tooltip>
@@ -234,7 +243,7 @@ export const ResponseMessageTool = observer(
 									type="button"
 									variant="ghost"
 									size="icon-sm"
-									className="shrink-0 text-muted-foreground"
+									className="text-muted-foreground shrink-0"
 									aria-label={sidebarAction}
 									aria-pressed={isOpenInSidebar}
 									onClick={handleSidebar}

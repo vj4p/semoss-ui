@@ -10,6 +10,7 @@ import {
 	DropdownMenuTrigger,
 	Input,
 } from "@semoss/ui/next";
+import { givenFirst } from "@/lib/person-name";
 import { threadPath } from "@/lib/workspace-paths";
 import type { WorkStepChange } from "../api/work-steps";
 import { dueDay } from "../live/live-state";
@@ -160,7 +161,7 @@ export function TaskStepRow({
 							? `Reopen: ${step.text}`
 							: `Mark done: ${step.text}`
 					}
-					className="mt-0.5 rounded-full focus-visible:outline-2 focus-visible:outline-ring disabled:opacity-50"
+					className="focus-visible:outline-ring mt-0.5 rounded-full focus-visible:outline-2 disabled:opacity-50"
 					onClick={() =>
 						onChange(step.id, {
 							status: state === "done" ? "open" : "done",
@@ -178,7 +179,7 @@ export function TaskStepRow({
 						className={cn(
 							"break-words",
 							state === "done" &&
-								"text-muted-foreground line-through decoration-muted-foreground/40",
+								"text-muted-foreground decoration-muted-foreground/40 line-through",
 						)}
 					>
 						{step.text}
@@ -225,7 +226,7 @@ export function TaskStepRow({
 				{due && draft === null && state !== "done" ? (
 					<span
 						className={cn(
-							"mt-1 block text-muted-foreground text-xs",
+							"text-muted-foreground mt-1 block text-xs",
 							due.soon && "text-destructive",
 						)}
 					>
@@ -233,50 +234,53 @@ export function TaskStepRow({
 					</span>
 				) : null}
 				{state === "waiting" ? (
-					<span className="mt-1 flex items-center gap-1.5 text-muted-foreground text-xs">
+					<span className="text-muted-foreground mt-1 flex items-center gap-1.5 text-xs">
 						{step.assigneeName ? (
 							<PersonAvatar
-								name={step.assigneeName}
+								name={givenFirst(step.assigneeName)}
 								className="size-4 text-[0.5rem]"
 							/>
 						) : null}
-						Waiting on {step.assigneeName || "someone"}
+						Waiting on{" "}
+						{step.assigneeName
+							? givenFirst(step.assigneeName)
+							: "someone"}
 					</span>
 				) : null}
 				{topicName ? (
-					<span className="mt-1 block text-muted-foreground text-xs">
+					<span className="text-muted-foreground mt-1 block text-xs">
 						Topic: {topicName}
 					</span>
 				) : null}
 				{step.threadId ? (
-					<span className="mt-1 block text-muted-foreground text-xs">
+					<span className="text-muted-foreground mt-1 block text-xs">
 						From:{" "}
 						<Link
 							to={threadPath(step.threadId)}
-							className="rounded-sm underline-offset-2 hover:underline focus-visible:outline-2 focus-visible:outline-ring"
+							className="focus-visible:outline-ring rounded-sm underline-offset-2 hover:underline focus-visible:outline-2"
 						>
 							{step.threadSubject || "the conversation"}
 						</Link>
 					</span>
 				) : null}
 				{step.note === UNCLEAR_WHO ? (
-					<span className="mt-1 block text-muted-foreground text-xs">
+					<span className="text-muted-foreground mt-1 block text-xs">
 						The message did not say who this is for
 					</span>
 				) : null}
 				{step.senderWarning ? (
-					<span className="mt-1 block break-words text-destructive text-xs">
+					<span className="text-destructive mt-1 block text-xs break-words">
 						{step.senderWarning}
 					</span>
 				) : step.inbox && INBOX_NOTE[step.inbox] ? (
-					<span className="mt-1 block text-muted-foreground text-xs">
+					<span className="text-muted-foreground mt-1 block text-xs">
 						{INBOX_NOTE[step.inbox]}
 					</span>
 				) : null}
 				{state === "done" &&
 				step.closedBy &&
 				step.closedBy !== "owner" ? (
-					<span className="mt-1 block break-words text-muted-foreground text-xs">
+					<span className="text-muted-foreground mt-1 block text-xs break-words">
 						{`Marked done from ${step.closedSubject ? `"${step.closedSubject}"` : "a message"}${step.closedText ? `: ${step.closedText}` : ""}. Reopen it if that is wrong.`}
 					</span>
 				) : null}

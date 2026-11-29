@@ -28,7 +28,7 @@ export function TopicSessions({ topicId }: TopicSessionsProps) {
 				Chats started here or from this topic’s threads.
 			</P>
 			{sessions.rooms.length > 0 && (
-				<ul className="divide-y divide-border">
+				<ul className="divide-border divide-y">
 					{sessions.rooms.map((room) => {
 						const title = room.roomName || "Untitled chat";
 						const rawDate = room.dateUpdated || room.dateCreated;
@@ -45,7 +45,7 @@ export function TopicSessions({ topicId }: TopicSessionsProps) {
 									aria-disabled={
 										openingRoom === room.roomId || undefined
 									}
-									className="flex min-h-11 min-w-0 flex-wrap items-center justify-between gap-2 rounded-md px-2 py-3 hover:bg-muted focus-visible:outline-2 focus-visible:outline-ring"
+									className="hover:bg-muted focus-visible:outline-ring flex min-h-11 min-w-0 flex-wrap items-center justify-between gap-2 rounded-md px-2 py-3 focus-visible:outline-2"
 									onClick={(event) => {
 										if (
 											event.button !== 0 ||
@@ -60,12 +60,12 @@ export function TopicSessions({ topicId }: TopicSessionsProps) {
 											void openRoom(room.roomId);
 									}}
 								>
-									<span className="min-w-0 break-words text-sm">
+									<span className="min-w-0 text-sm break-words">
 										{openingRoom === room.roomId
 											? `Opening ${title}…`
 											: title}
 									</span>
-									<Small className="shrink-0 font-normal text-muted-foreground text-xs">
+									<Small className="text-muted-foreground shrink-0 text-xs font-normal">
 										{date ? (
 											<time dateTime={date}>
 												{dateLabel(date)}
@@ -81,7 +81,7 @@ export function TopicSessions({ topicId }: TopicSessionsProps) {
 				</ul>
 			)}
 			{sessions.isLoading && (
-				<output className="flex items-center gap-2 text-muted-foreground text-sm">
+				<output className="text-muted-foreground flex items-center gap-2 text-sm">
 					<Spinner aria-hidden="true" />
 					Checking linked sessions…
 				</output>
@@ -149,12 +149,12 @@ export function TopicSessions({ topicId }: TopicSessionsProps) {
 				!history.error &&
 				!sessions.rooms.length && (
 					<P className="text-muted-foreground text-sm">
-						No linked chats in the history loaded so far. Ask the
-						assistant above to start one.
+						No linked chats in the history loaded so far. Ask your
+						Digital Twin above to start one.
 					</P>
 				)}
 			{sessions.checkedCount > 0 && (
-				<Small className="block font-normal text-muted-foreground text-xs">
+				<Small className="text-muted-foreground block text-xs font-normal">
 					Checked {sessions.checkedCount} saved{" "}
 					{sessions.checkedCount === 1 ? "session" : "sessions"}.
 				</Small>

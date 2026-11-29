@@ -28,7 +28,7 @@ export function SourcesAndRules() {
 			header={
 				<CollaborationPageHeader
 					title="Connections"
-					description="Connect Microsoft 365 once. The assistant then reads new mail, Teams chats and calendar on its own."
+					description="Connect Microsoft 365 once. New mail, Teams chats and calendar are then read on their own."
 				/>
 			}
 		>
@@ -39,17 +39,17 @@ export function SourcesAndRules() {
 						<CollapsibleTrigger asChild>
 							<button
 								type="button"
-								className="flex w-full items-start gap-3 text-left focus-visible:outline-2 focus-visible:outline-ring"
+								className="focus-visible:outline-ring flex w-full items-start gap-3 text-left focus-visible:outline-2"
 							>
 								<ChevronRight
 									aria-hidden="true"
 									className={cn(
-										"mt-1.5 size-4 shrink-0 text-muted-foreground",
+										"text-muted-foreground mt-1.5 size-4 shrink-0",
 										isPickerOpen && "rotate-90",
 									)}
 								/>
 								<span className="min-w-0">
-									<H2 className="font-medium text-xl">
+									<H2 className="text-xl font-medium">
 										Add items by hand
 									</H2>
 									<P className="text-muted-foreground">

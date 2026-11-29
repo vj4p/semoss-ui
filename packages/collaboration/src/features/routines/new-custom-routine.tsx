@@ -112,11 +112,11 @@ export function NewCustomRoutine({
 					</div>
 					<div className="flex min-w-0 flex-col gap-1">
 						<CardTitle>
-							<H2 className="font-medium text-xl">New routine</H2>
+							<H2 className="text-xl font-medium">New routine</H2>
 						</CardTitle>
 						<CardDescription>
-							Your assistant does this on your schedule and sends
-							the result only to you.
+							Your Digital Twin does this on your schedule and
+							sends the result only to you.
 						</CardDescription>
 					</div>
 				</div>

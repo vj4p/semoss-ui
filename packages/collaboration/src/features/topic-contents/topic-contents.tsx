@@ -17,6 +17,7 @@ import {
 } from "@/components/common/app-icons";
 import { useCollaborationSession } from "@/features/collaboration/state/collaboration-session.context";
 import { topicTone } from "@/features/collaboration/topic-tone";
+import { lexicon } from "@/lib/lexicon";
 import { topicPath } from "@/lib/workspace-paths";
 import { ChatSource } from "./chat-source";
 import { FileSource } from "./file-source";
@@ -66,7 +67,7 @@ function fileableFolders(folders: MailFolder[]): MailFolder[] {
 
 /**
  * A full page for choosing what is in a topic by hand: the owner's Outlook folders as the mailbox has them,
- * the conversations Brain has read, the assistant chats, and their OneDrive and Teams files, each row with a
+ * the conversations Brain has read, the Digital Twin chats, and their OneDrive and Teams files, each row with a
  * box that adds it or takes it off, and for mail a pane to read it in first.
  */
 export function TopicContents() {
@@ -107,7 +108,7 @@ export function TopicContents() {
 					? [
 							{
 								id: "topic-chats",
-								label: "Assistant chats",
+								label: lexicon.twinChats,
 								icon: MessageSquare,
 							},
 						]
@@ -137,7 +138,7 @@ export function TopicContents() {
 					? [
 							{
 								id: "chats",
-								label: "Assistant chats",
+								label: lexicon.twinChats,
 								icon: MessageSquare,
 							},
 						]
@@ -237,13 +238,13 @@ export function TopicContents() {
 	}
 
 	return (
-		<div className="flex min-h-0 min-w-0 flex-1 flex-col bg-background">
+		<div className="bg-background flex min-h-0 min-w-0 flex-1 flex-col">
 			<header className="flex shrink-0 items-center gap-2 border-b px-3 py-3 md:gap-3 md:px-4">
 				<Button
 					asChild
 					variant="ghost"
 					size="icon-sm"
-					className="pointer-coarse:size-11 shrink-0"
+					className="shrink-0 pointer-coarse:size-11"
 				>
 					<Link
 						to={topicPath(topic.id)}
@@ -254,7 +255,7 @@ export function TopicContents() {
 					</Link>
 				</Button>
 				<div className="min-w-0 flex-1">
-					<H1 className="flex min-w-0 items-start gap-2 font-medium text-base leading-snug tracking-normal sm:text-lg">
+					<H1 className="flex min-w-0 items-start gap-2 text-base leading-snug font-medium tracking-normal sm:text-lg">
 						<span
 							aria-hidden="true"
 							className={cn(
@@ -262,17 +263,17 @@ export function TopicContents() {
 								topicTone(topic.id),
 							)}
 						/>
-						<span className="wrap-anywhere line-clamp-2 min-w-0">
+						<span className="line-clamp-2 min-w-0 wrap-anywhere">
 							Emails, chats and files in {topic.name}
 						</span>
 					</H1>
 					{/* a phone keeps the room for the list; the page says the same as it is used */}
-					<P className="hidden text-muted-foreground text-sm sm:block">
+					<P className="text-muted-foreground hidden text-sm sm:block">
 						Check what belongs in this topic. Changes save as you
 						go.
 					</P>
 				</div>
-				<Button asChild className="pointer-coarse:min-h-11 shrink-0">
+				<Button asChild className="shrink-0 pointer-coarse:min-h-11">
 					<Link to={topicPath(topic.id)} state={backState}>
 						Done
 					</Link>

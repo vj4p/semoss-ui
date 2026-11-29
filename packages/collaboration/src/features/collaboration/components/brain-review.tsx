@@ -41,7 +41,7 @@ export function BrainReview() {
 			header={
 				<CollaborationPageHeader
 					title="Review"
-					description="Check how mail is filed into topics. The assistant asks here instead of on Today."
+					description="Check how mail is filed into topics. Brain asks here instead of on Today."
 				/>
 			}
 			aside={
@@ -80,17 +80,18 @@ export function BrainReview() {
 							aria-label="Memories to check"
 							className="flex items-start gap-3 border-b px-4 py-4 md:gap-4 md:px-6"
 						>
-							<div className="flex size-9 shrink-0 items-center justify-center rounded-xl bg-primary/10 text-primary-text">
+							<div className="bg-primary/10 text-primary-text flex size-9 shrink-0 items-center justify-center rounded-xl">
 								<Brain className="size-4" aria-hidden="true" />
 							</div>
 							<div className="min-w-0 flex-1">
-								<Small className="font-medium text-sm">
+								<Small className="text-sm font-medium">
 									Suggested memories
 								</Small>
 								<P className="text-muted-foreground text-xs leading-5">
-									From your chats. The assistant asks before
-									it changes a memory you wrote or confirmed,
-									and does not use these until you keep them.
+									From your chats. Your Digital Twin asks
+									before it changes a memory you wrote or
+									confirmed, and does not use these until you
+									keep them.
 								</P>
 								{suggestions.map((memory) => (
 									<MemoryRow
@@ -102,26 +103,26 @@ export function BrainReview() {
 						</section>
 					)}
 					{!open.length && !suggestions.length && (
-						<P className="p-6 text-muted-foreground">
+						<P className="text-muted-foreground p-6">
 							All caught up. Nothing is waiting for your review.
 						</P>
 					)}
 				</TabsContent>
 				<TabsContent value="learned" className="mt-0">
-					<P className="border-b px-4 py-3 text-muted-foreground text-xs leading-5 md:px-6">
+					<P className="text-muted-foreground border-b px-4 py-3 text-xs leading-5 md:px-6">
 						Confirmed topics, your recent review decisions, and what
-						the assistant learned in chats.
+						your Digital Twin learned in chats.
 					</P>
 					{learnedInChat.length > 0 && (
 						<section
 							aria-label="Learned in chats"
 							className="border-b px-4 py-3 md:px-6"
 						>
-							<Small className="font-medium text-sm">
+							<Small className="text-sm font-medium">
 								Learned in chats
 							</Small>
 							<P className="text-muted-foreground text-xs leading-5">
-								In use now. Confirm the ones the assistant
+								In use now. Confirm the ones your Digital Twin
 								should act on.
 							</P>
 							{learnedInChat.map((memory) => (
@@ -135,19 +136,19 @@ export function BrainReview() {
 					{learned.map(({ thread, link, topic }) => (
 						<article
 							key={`${thread.id}-${link.topicId}`}
-							className="flex flex-wrap items-center gap-3 border-b px-4 py-3 hover:bg-muted/30 md:px-6"
+							className="hover:bg-muted/30 flex flex-wrap items-center gap-3 border-b px-4 py-3 md:px-6"
 						>
-							<div className="flex size-9 shrink-0 items-center justify-center rounded-xl bg-primary/10 text-primary-text">
+							<div className="bg-primary/10 text-primary-text flex size-9 shrink-0 items-center justify-center rounded-xl">
 								<Folder className="size-4" aria-hidden="true" />
 							</div>
 							<div className="min-w-0 flex-1">
 								<Link
 									to={`/brain/threads/${encodeURIComponent(thread.id)}`}
-									className="break-words font-medium text-sm hover:underline"
+									className="text-sm font-medium break-words hover:underline"
 								>
 									{thread.subject}
 								</Link>
-								<Small className="mt-1 font-normal text-muted-foreground text-xs">
+								<Small className="text-muted-foreground mt-1 text-xs font-normal">
 									Filed under {topic?.short || "Topic"}
 								</Small>
 							</div>

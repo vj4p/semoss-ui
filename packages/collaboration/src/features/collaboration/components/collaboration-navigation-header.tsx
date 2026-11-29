@@ -49,7 +49,7 @@ export function CollaborationNavigationHeader({
 				onClick={onNavigate}
 				aria-label="Collaboration"
 				className={cn(
-					"flex min-h-8 pointer-coarse:min-h-11 min-w-0 flex-1 items-center gap-2 rounded-sm focus-visible:outline-2 focus-visible:outline-ring",
+					"focus-visible:outline-ring flex min-h-8 min-w-0 flex-1 items-center gap-2 rounded-sm focus-visible:outline-2 pointer-coarse:min-h-11",
 					isCollapsed && "justify-center",
 				)}
 			>
@@ -61,7 +61,7 @@ export function CollaborationNavigationHeader({
 					className="h-7 w-6 shrink-0 dark:invert"
 				/>
 				{!isCollapsed && (
-					<Small className="truncate font-medium text-sm">
+					<Small className="truncate text-sm font-medium">
 						Collaboration
 					</Small>
 				)}
@@ -74,16 +74,19 @@ export function CollaborationNavigationHeader({
 							type="button"
 							variant="ghost"
 							size="icon-sm"
-							className="pointer-coarse:size-11 shrink-0 text-muted-foreground"
+							className="text-muted-foreground shrink-0 pointer-coarse:size-11"
 							aria-label={toggleLabel}
 							aria-expanded={!isCollapsed}
 							aria-controls={toggle.controls}
 							onClick={toggle.onToggle}
 						>
-							<ToggleIcon aria-hidden="true" />
+							<ToggleIcon
+								aria-hidden="true"
+								className="fill-primary/15 text-primary dark:brightness-125"
+							/>
 						</Button>
 					</TooltipTrigger>
-					<TooltipContent side="right">{toggleLabel}</TooltipContent>
+					<TooltipContent side="bottom">{toggleLabel}</TooltipContent>
 				</Tooltip>
 			)}
 		</div>

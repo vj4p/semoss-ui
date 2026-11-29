@@ -22,7 +22,7 @@ import { MCPOverlay } from "@/components/mcp/mcp-overlay";
 import { RoomToolsDefaultSection } from "@/features/chat-tools/components/room-tools-default-section";
 import { RoomToolsToolboxesSection } from "@/features/chat-tools/components/room-tools-toolboxes-section";
 import { SectionInfoTooltip } from "@/features/chat-tools/components/section-info-tooltip";
-import { canChooseAgentMode } from "@/features/conversation/agent-mode-choice";
+import { offersDefaultAgent } from "@/features/conversation/agent-mode-choice";
 import { RoomSelectedResources } from "@/features/conversation/room-selected-resources";
 import { useRoot } from "@/hooks/use-root";
 import type { RoomStore } from "@/stores/room/room.store";
@@ -142,7 +142,7 @@ export const RoomOptionsForm = observer(
 								variant="outline"
 								disabled={disabled || !agentEditable}
 								title={agentName}
-								className="w-full min-w-0 justify-start overflow-hidden border-input bg-transparent px-3 py-2"
+								className="border-input w-full min-w-0 justify-start overflow-hidden bg-transparent px-3 py-2"
 								onClick={() =>
 									setOverlay({ type: "AGENT", isOpen: true })
 								}
@@ -158,7 +158,7 @@ export const RoomOptionsForm = observer(
 									{agentEditable && (
 										<ChevronDown
 											aria-hidden="true"
-											className="inline-block! ms-auto size-4 shrink-0 opacity-70"
+											className="ms-auto inline-block! size-4 shrink-0 opacity-70"
 										/>
 									)}
 								</div>
@@ -318,7 +318,7 @@ export const RoomOptionsForm = observer(
 				<MCPOverlay
 					open={overlay.isOpen}
 					disabled={disabled}
-					allowDefaultAgent={canChooseAgentMode(
+					allowDefaultAgent={offersDefaultAgent(
 						root.theme.featureFlags,
 					)}
 					isDefaultAgent={

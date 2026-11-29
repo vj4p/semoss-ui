@@ -12,9 +12,7 @@ import {
 	Small,
 	Switch,
 } from "@semoss/ui/next";
-import { threadPath } from "@/lib/workspace-paths";
 import { dateLabel } from "../date-label";
-import { localDue } from "../live/live-state";
 import { selectTopicIgnores } from "../state/collaboration.selectors";
 import { isFollowed } from "../state/collaboration.types";
 import { useCollaborationSession } from "../state/collaboration-session.context";
@@ -27,6 +25,7 @@ import { Section } from "./section";
 import { TextEntryForm } from "./text-entry-form";
 import { ThreadMenu } from "./thread-menu";
 import { TopicChip } from "./topic-chip";
+import { itemPath, useWorkItems } from "./work-items-list";
 
 /** Contact settings apply consistently to topic memberships and future context. */
 export function PersonDetail() {
@@ -34,13 +33,14 @@ export function PersonDetail() {
 	const fieldId = useId();
 	const { state, dispatch } = useCollaborationSession();
 	const [topicToAdd, setTopicToAdd] = useState("");
+	const { items } = useWorkItems();
 	const person = state.people.find((candidate) => candidate.id === personId);
 	if (!person)
 		return (
 			<CollaborationSurface
 				header={<CollaborationPageHeader title="Person" />}
 			>
-				<P className="p-6 text-muted-foreground">
+				<P className="text-muted-foreground p-6">
 					Person not found in this session.
 				</P>
 			</CollaborationSurface>
@@ -72,12 +72,13 @@ export function PersonDetail() {
 			(participant) => participant.personId === person.id,
 		),
 	);
-	const openItems = state.items.filter(
-		(item) =>
-			item.actorId === person.id &&
-			(item.status === "open" || item.status === "waiting") &&
-			!state.threads.find((thread) => thread.id === item.threadId)?.muted,
-	);
+	// work items with a step this person owes
+	const owed = (items ?? []).flatMap((item) => {
+		const step = item.proposed
+			? undefined
+			: item.openSteps.find((s) => s.assigneeId === person.id);
+		return step ? [{ item, step }] : [];
+	});
 	const memories = memoriesAbout(state.memories, {
 		type: "person",
 		id: person.id,
@@ -101,14 +102,14 @@ export function PersonDetail() {
 					description={
 						<>
 							{person.title}
-							{person.title ? " · " : ""}
+							{person.title ? " \u00b7 " : ""}
 							{state.accounts.find(
 								(account) => account.id === person.accountId,
 							)?.name || "No account"}
 						</>
 					}
 				>
-					<div className="flex flex-wrap items-center gap-x-3 gap-y-2 text-muted-foreground text-sm">
+					<div className="text-muted-foreground flex flex-wrap items-center gap-x-3 gap-y-2 text-sm">
 						<span className="min-w-0 break-words">
 							{person.email || "Email unavailable"}
 						</span>
@@ -129,46 +130,44 @@ export function PersonDetail() {
 							].map(([label, count]) => (
 								<div
 									key={label}
-									className="rounded-lg bg-muted/60 px-3 py-2"
+									className="bg-muted/60 rounded-lg px-3 py-2"
 								>
-									<P className="font-medium text-lg tabular-nums">
+									<P className="text-lg font-medium tabular-nums">
 										{count}
 									</P>
-									<Small className="font-normal text-muted-foreground text-xs">
+									<Small className="text-muted-foreground text-xs font-normal">
 										{label}
 									</Small>
 								</div>
 							))}
 						</div>
-						<Small className="font-normal text-muted-foreground text-xs leading-5">
+						<Small className="text-muted-foreground text-xs leading-5 font-normal">
 							Topics and threads linked to this person.
 						</Small>
 					</Section>
 					<Section
-						title={`Open with ${person.name.split(" ")[0]}`}
+						title={`Waiting on ${person.name.split(" ")[0]}`}
 						variant="card"
 					>
-						{openItems.map((item) => (
+						{owed.map(({ item, step }) => (
 							<div
 								key={item.id}
 								className="space-y-1 border-b pb-3 last:border-0 last:pb-0"
 							>
 								<Link
-									className="break-words text-sm hover:underline"
-									to={threadPath(item.threadId)}
+									className="text-sm break-words hover:underline"
+									to={itemPath(item)}
 								>
 									{item.title}
 								</Link>
-								<Small className="font-normal text-muted-foreground text-xs">
-									{item.due
-										? `Due ${dateLabel(localDue(item.due), undefined, "date")}`
-										: dateLabel(item.received)}
+								<Small className="text-muted-foreground block text-xs font-normal break-words">
+									{step.text}
 								</Small>
 							</div>
 						))}
-						{!openItems.length && (
-							<Small className="font-normal text-muted-foreground text-xs">
-								Nothing open with this person.
+						{!owed.length && (
+							<Small className="text-muted-foreground text-xs font-normal">
+								No work waits on this person.
 							</Small>
 						)}
 					</Section>
@@ -230,7 +229,7 @@ export function PersonDetail() {
 					</div>
 					<div className="flex items-center justify-between gap-4 py-1">
 						<Label htmlFor={`${fieldId}-person-excluded`}>
-							Exclude from future assistant context
+							Keep From Your Digital Twin
 						</Label>
 						<Switch
 							id={`${fieldId}-person-excluded`}
@@ -244,14 +243,14 @@ export function PersonDetail() {
 							}
 						/>
 					</div>
-					<Small className="font-normal text-muted-foreground text-xs leading-5">
+					<Small className="text-muted-foreground text-xs leading-5 font-normal">
 						This preference does not delete provider messages or
 						existing conversations.
 					</Small>
 					{person.neverIngest && memories.length > 0 && (
-						<div className="space-y-2 rounded-lg border border-border p-3">
-							<Small className="block font-normal text-sm leading-6">
-								The assistant no longer sees the{" "}
+						<div className="border-border space-y-2 rounded-lg border p-3">
+							<Small className="block text-sm leading-6 font-normal">
+								Your Digital Twin no longer sees the{" "}
 								{memories.length === 1
 									? "memory"
 									: `${memories.length} memories`}{" "}
@@ -274,12 +273,12 @@ export function PersonDetail() {
 					)}
 				</Section>
 				<Section
-					title="What the assistant remembers"
+					title="What Your Digital Twin Remembers"
 					className="space-y-3 border-b px-4 py-4 md:px-6"
 				>
 					<MemoryList
 						memories={memories}
-						emptyText={`Facts about ${person.name} that the assistant keeps across threads.`}
+						emptyText={`Facts about ${person.name} that your Digital Twin keeps across threads.`}
 						addLabel={`New memory about ${person.name}`}
 						about={{ type: "person", id: person.id }}
 						isSample={person.isSample}
@@ -308,7 +307,7 @@ export function PersonDetail() {
 					</div>
 					{vipTopics.length > 0 && (
 						<div className="flex flex-wrap items-center gap-2">
-							<Small className="font-normal text-muted-foreground text-xs">
+							<Small className="text-muted-foreground text-xs font-normal">
 								VIP in
 							</Small>
 							{vipTopics.map((topic) => (
@@ -318,7 +317,7 @@ export function PersonDetail() {
 					)}
 					{ignoredTopics.length > 0 && (
 						<div className="flex flex-wrap items-center gap-2">
-							<Small className="font-normal text-muted-foreground text-xs">
+							<Small className="text-muted-foreground text-xs font-normal">
 								Ignored in
 							</Small>
 							{ignoredTopics.map((topic) => (
@@ -382,7 +381,7 @@ export function PersonDetail() {
 					title={`Threads with ${person.name}`}
 					className="space-y-3 px-4 py-4 md:px-6"
 					action={
-						<Small className="font-normal text-muted-foreground text-xs">
+						<Small className="text-muted-foreground text-xs font-normal">
 							{threads.length}
 						</Small>
 					}
@@ -397,18 +396,18 @@ export function PersonDetail() {
 									<div className="flex items-center justify-between gap-3 border-b pb-3 last:border-0">
 										<div className="min-w-0 flex-1">
 											<Link
-												className="break-words font-medium text-sm hover:underline"
+												className="text-sm font-medium break-words hover:underline"
 												to={`/brain/threads/${encodeURIComponent(thread.id)}`}
 											>
 												{thread.subject}
 											</Link>
-											<Small className="mt-1 font-normal text-muted-foreground text-xs">
-												{thread.channel} ·{" "}
+											<Small className="text-muted-foreground mt-1 text-xs font-normal">
+												{thread.channel} {"\u00b7"}{" "}
 												{participant?.role}
 												{participant?.included &&
 												!person.neverIngest
 													? ""
-													: " · Excluded"}
+													: " \u00b7 Excluded"}
 											</Small>
 										</div>
 										<Switch

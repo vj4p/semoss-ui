@@ -15,7 +15,12 @@ import {
 } from "@semoss/ui/next";
 import { useDashboard } from "@/features/dashboard/dashboard.context";
 import { DashboardSourceDialog } from "@/features/dashboard/dashboard-source-dialog";
-import { isHeroPath, twinContentsPath } from "@/lib/workspace-paths";
+import {
+	isHeroPath,
+	personaInterviewPath,
+	twinContentsPath,
+	twinPersonaInterviewPath,
+} from "@/lib/workspace-paths";
 import { useCollaborationSession } from "../state/collaboration-session.context";
 import { CollaborationHeader } from "./collaboration-header";
 import {
@@ -72,11 +77,14 @@ export function CollaborationFrame() {
 		// An explicit expansion applies only until the user opens another page.
 		setNavigationOverride(null);
 	}
-	// a room, a topic's contents page and a twin's are workbenches: they get the navigation's width
+	// a room, a topic's contents page and a twin's are workbenches, and a persona's interview is one thing at a
+	// time, whichever door it was opened from: they get the navigation's width
 	const isRoom =
 		pathname.startsWith("/thread/") ||
 		/^\/topics\/[^/]+\/contents$/.test(pathname) ||
-		pathname === twinContentsPath();
+		pathname === twinContentsPath() ||
+		pathname === twinPersonaInterviewPath() ||
+		pathname === personaInterviewPath();
 	// a hero page scrolls with the header as one, so its photo can run up behind the search box
 	const hasHero = isHeroPath(pathname);
 	const isCollapsed =
@@ -148,11 +156,11 @@ export function CollaborationFrame() {
 		<SidebarProvider
 			open={!isCollapsed}
 			onOpenChange={handleNavigationOpenChange}
-			className="-m-4 collaboration-frame relative h-dvh min-h-0 w-auto overflow-hidden bg-muted/20 text-foreground"
+			className="collaboration-frame bg-muted/20 text-foreground relative -m-4 h-dvh min-h-0 w-auto overflow-hidden"
 		>
 			<a
 				href={`#${mainId}`}
-				className="sr-only focus:not-sr-only focus:absolute focus:z-30 focus:bg-background focus:p-3"
+				className="focus:bg-background sr-only focus:not-sr-only focus:absolute focus:z-30 focus:p-3"
 				onClick={(event) => {
 					event.preventDefault();
 					mainRef.current?.focus();
@@ -166,7 +174,7 @@ export function CollaborationFrame() {
 				data-side="left"
 				data-state={isCollapsed ? "collapsed" : "expanded"}
 				className={cn(
-					"relative hidden shrink-0 flex-col border-sidebar-border border-r bg-background lg:flex",
+					"border-sidebar-border bg-background relative hidden shrink-0 flex-col border-r lg:flex",
 					isCollapsed ? "w-16" : "w-64",
 				)}
 			>
@@ -218,7 +226,7 @@ export function CollaborationFrame() {
 							<SheetContent
 								side="left"
 								showCloseButton={false}
-								className="flex w-72 flex-col gap-0 bg-background p-0 pt-12 motion-reduce:animate-none"
+								className="bg-background flex w-72 flex-col gap-0 p-0 pt-12 motion-reduce:animate-none"
 								aria-describedby={undefined}
 								onCloseAutoFocus={(event) => {
 									if (

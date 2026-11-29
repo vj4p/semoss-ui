@@ -60,6 +60,11 @@ export interface MemberUser {
 	permission_granted_by_type: string;
 	/** When the access was given or the member was added */
 	date_added: string;
+	/**
+	 * When the access ends, in the host's words, such as "Until Dec 31, 2026".
+	 * Shown under the date added; left out for access with no end.
+	 */
+	access_ends?: string;
 	/** On a model engine, the usage limit on their own grant, or null for no limit defined */
 	usage_limit?: ModelUsageLimit | null;
 }
@@ -423,8 +428,8 @@ export const MembersList = ({
 		<>
 			<div className="flex h-full w-full flex-col" id={membersListId}>
 				{showSelectionAndActions && selectedIds.size > 0 && (
-					<div className="flex items-center justify-between border border-destructive/30 bg-destructive/5 px-3 py-2">
-						<span className="font-medium text-sm">
+					<div className="border-destructive/30 bg-destructive/5 flex items-center justify-between border px-3 py-2">
+						<span className="text-sm font-medium">
 							{selectedIds.size} user
 							{selectedIds.size !== 1 ? "s" : ""} selected
 						</span>
@@ -446,7 +451,7 @@ export const MembersList = ({
 				)}
 				<div className="max-h-[400px] w-full overflow-y-auto">
 					<Table wrapperClassName="overflow-x-auto">
-						<TableHeader className="sticky top-0 z-10 bg-background">
+						<TableHeader className="bg-background sticky top-0 z-10">
 							<TableRow>
 								{showSelectionAndActions && (
 									<TableHead className="w-10">
@@ -644,7 +649,7 @@ export const MembersList = ({
 											</TableCell>
 										)}
 										{type === "MODEL" && (
-											<TableCell className="min-w-52 whitespace-normal text-sm">
+											<TableCell className="min-w-52 text-sm whitespace-normal">
 												<ModelUsageLimitRules
 													limit={user.usage_limit}
 													source="DIRECT"
@@ -655,6 +660,11 @@ export const MembersList = ({
 											<span className="text-muted-foreground text-sm">
 												{user.date_added ?? "-"}
 											</span>
+											{user.access_ends && (
+												<span className="block text-sm">
+													{user.access_ends}
+												</span>
+											)}
 										</TableCell>
 										{showSelectionAndActions && (
 											<TableCell>
@@ -753,11 +763,11 @@ export const MembersList = ({
 					</Table>
 				</div>
 				{hasLimitedMembersToKeep ? (
-					<p className="mt-2 text-muted-foreground text-xs">
+					<p className="text-muted-foreground mt-2 text-xs">
 						{OWNERS_END_LIMITED_ACCESS_REASON}.
 					</p>
 				) : null}
-				<p className="mt-2 text-end text-muted-foreground text-sm">
+				<p className="text-muted-foreground mt-2 text-end text-sm">
 					{userData.length} of {totalMembers}{" "}
 					{memberLabel.toLowerCase()}
 					{totalMembers === 1 ? "" : "s"}
@@ -770,7 +780,7 @@ export const MembersList = ({
 				}}
 			>
 				<DialogContent className="w-full max-w-md">
-					<DialogTitle className="font-medium text-base leading-6">
+					<DialogTitle className="text-base leading-6 font-medium">
 						{usersToDelete.length === 1
 							? `Delete ${memberLabel}`
 							: `Delete ${usersToDelete.length} ${memberLabel}s`}
@@ -784,7 +794,7 @@ export const MembersList = ({
 						{usersToDelete.map((u) => (
 							<div
 								key={`${u.type}-${u.id}`}
-								className="rounded-md border bg-muted/40 px-3 py-2.5"
+								className="bg-muted/40 rounded-md border px-3 py-2.5"
 							>
 								<PersonIdentity
 									name={u.name}
