@@ -8,8 +8,6 @@ export const DEV_SERVER_PORTS = {
 	chromeExtension: 5178,
 	automationWorkspace: 5179,
 	collaboration: 5180,
-	harness: 5181,
-	code: 5182,
 } as const;
 
 /**

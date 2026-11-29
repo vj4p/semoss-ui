@@ -18,8 +18,6 @@ export interface AppSwitcherApp {
 export const APP_SWITCHER_APPS = [
 	{ id: "client", name: "Home", dir: "client" },
 	{ id: "playground", name: "Playground", dir: "playground" },
-	{ id: "harness", name: "Harness", dir: "harness" },
-	{ id: "code", name: "Code", dir: "code" },
 	{ id: "terminal", name: "Terminal", dir: "terminal" },
 	{ id: "bi", name: "BI", dir: "legacy" },
 	{

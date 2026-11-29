@@ -65,9 +65,6 @@ Libraries:
   generic helpers and `StoreState` — deliberately domain-agnostic, so it can never import sdk,
   shared or i18n)
 - `@semoss/panels` → File panels for the dock (depends on i18n, sdk, shared, ui, utility, workbench)
-- `@semoss/agent-core` → Agent session core for SEMOSS Code: run watching, transcript
-  lines, commands, keymap, input history (depends on sdk only — no React and no DOM, so
-  that a CLI host can drive the same session)
 - `@semoss/config` → Shared Vite/Vitest config and `tsconfig.base.json` (private, not published;
   dev dependency of every library and application)
 
@@ -81,8 +78,6 @@ Applications:
   automation, connectors, i18n, panels, sdk, shared, ui, utility, workbench)
 - `@semoss/terminal` → Embedded terminal (depends on i18n, panels, sdk, shared, ui, workbench)
 - `@semoss/auditlog-package` → Audit log dashboard (depends on i18n, sdk, shared, ui)
-- `@semoss/code` → SEMOSS Code, the terminal-style agent console (depends on agent-core,
-  i18n, sdk, shared, ui)
 - `@semoss/automation` → Automation workspace app (depends on i18n, sdk, shared, ui, utility;
   no client-store dependency)
 - `@semoss/cli` → CLI tooling (depends on sdk)
@@ -112,7 +107,6 @@ semoss/
 │   ├── renderer/   # @semoss/renderer - Visualization components
 │   ├── workbench/  # @semoss/workbench - Multi-panel dock shell
 │   ├── panels/     # @semoss/panels - File panels for the dock
-│   ├── agent-core/ # @semoss/agent-core - Agent session core (SEMOSS Code)
 │   └── config/     # @semoss/config - Shared Vite/Vitest/tsconfig (private)
 ├── packages/       # Applications (not published)
 │   ├── client/                     # @semoss/client - Main web application
@@ -120,7 +114,6 @@ semoss/
 │   ├── collaboration/              # @semoss/collaboration - Collaboration workspace
 │   ├── terminal/                   # @semoss/terminal - Embedded terminal app
 │   ├── auditlog/                   # @semoss/auditlog-package - Audit log dashboard
-│   ├── code/                       # @semoss/code - SEMOSS Code, terminal-style agent console
 │   ├── automation/                 # @semoss/automation - Automation workspace app
 │   ├── browser-automation/         # @semoss/browser-automation - Browser automation harness
 │   ├── chrome-extension/           # Chrome extension for browser automation
@@ -257,11 +250,9 @@ For validation and handoff, follow the React skill's
 
 **Applications** (`packages/*`):
 - [packages/client/AGENTS.md](./packages/client/AGENTS.md) - Main web application specifics
-- [packages/harness/AGENTS.md](./packages/harness/AGENTS.md) - Harness (agent room) app specifics
 - [packages/playground/AGENTS.md](./packages/playground/AGENTS.md) - Playground (chat) app specifics
 - [packages/terminal/AGENTS.md](./packages/terminal/AGENTS.md) - Embedded terminal app specifics
 - [packages/auditlog/AGENTS.md](./packages/auditlog/AGENTS.md) - Audit log dashboard app specifics
-- [packages/code/AGENTS.md](./packages/code/AGENTS.md) - SEMOSS Code console specifics
 - [packages/automation/AGENTS.md](./packages/automation/AGENTS.md) - Automation workspace app specifics
 - [packages/browser-automation/AGENTS.md](./packages/browser-automation/AGENTS.md) - Browser automation harness specifics
 - [packages/cli/AGENTS.md](./packages/cli/AGENTS.md) - CLI tooling specifics

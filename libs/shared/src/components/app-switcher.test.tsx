@@ -6,15 +6,15 @@ afterEach(cleanup);
 
 describe("appHref", () => {
 	it("swaps the app directory in a deployed path", () => {
-		expect(appHref("/packages/client/dist/", "harness")).toBe(
-			"/packages/harness/dist/",
+		expect(appHref("/packages/client/dist/", "playground")).toBe(
+			"/packages/playground/dist/",
 		);
 	});
 
 	it("keeps a context path in front", () => {
-		expect(appHref("/semoss/packages/code/dist/index.html", "client")).toBe(
-			"/semoss/packages/client/dist/",
-		);
+		expect(
+			appHref("/semoss/packages/playground/dist/index.html", "client"),
+		).toBe("/semoss/packages/client/dist/");
 	});
 
 	it("falls back to a sibling-relative link outside a deployed path", () => {
@@ -31,8 +31,8 @@ describe("AppSwitcher", () => {
 	it("lists every app as a link to its own bundle", () => {
 		render(
 			<AppSwitcher
-				current="harness"
-				pathname="/packages/harness/dist/"
+				current="playground"
+				pathname="/packages/playground/dist/"
 				embedded={false}
 			/>,
 		);
@@ -50,20 +50,20 @@ describe("AppSwitcher", () => {
 	it("marks the current app", () => {
 		render(
 			<AppSwitcher
-				current="code"
-				pathname="/packages/code/dist/"
+				current="terminal"
+				pathname="/packages/terminal/dist/"
 				embedded={false}
 			/>,
 		);
 		open();
 		expect(
 			screen
-				.getByRole("menuitem", { name: /Code/ })
+				.getByRole("menuitem", { name: /Terminal/ })
 				.getAttribute("aria-current"),
 		).toBe("page");
 		expect(
 			screen
-				.getByRole("menuitem", { name: /Harness/ })
+				.getByRole("menuitem", { name: /Playground/ })
 				.getAttribute("aria-current"),
 		).toBeNull();
 	});

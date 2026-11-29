@@ -94,10 +94,6 @@ Each package consumes translations differently:
 - **Terminal**: `resources/terminal.ts`, with `locales/*/terminal/` namespaces
 - **Audit log**: `resources/auditlog.ts`
 
-- **SEMOSS Code**: Uses `codeResources`
-  - Includes: core + the single `code` namespace (`code/code.json`)
-  - The words the `@semoss/agent-core` session writes into the transcript live under `code:core.*`. Their English source of truth is `libs/agent-core/src/i18n/messages.ts`; a parity test in `packages/code` checks every language against it (keys, placeholders, command tokens, and each language's CLDR plural forms)
-  - In Arabic, command tokens (`:help`, `:{{name}}`, `{{usage}}`) are wrapped in U+2066/U+2069 bidi isolates so a right-to-left line does not render `:help` as `help:`. Keep them when editing; the parity test fails without them
 
 ### Translation Namespaces
 
