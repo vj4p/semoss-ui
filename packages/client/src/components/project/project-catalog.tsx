@@ -135,13 +135,6 @@ const SYSTEM_APPS: {
 		href: "../../browser-automation/dist/",
 	},
 	{
-		id: "harness-system-app",
-		name: "Harness",
-		description:
-			"Run coding agents against your projects, review their changes, and track what they cost",
-		href: "../../harness/dist/",
-	},
-	{
 		id: "playground-system-app",
 		name: "Playground",
 		description:
@@ -443,7 +436,7 @@ export const ProjectCatalog = ({ type }: ProjectCatalogProps) => {
 					type === "AUTOMATION" ? (
 						<span className="flex items-center gap-2">
 							{config.name} Catalog
-							<span className="ms-1 self-center rounded border px-1 py-0.5 font-semibold text-xs leading-none">
+							<span className="ms-1 self-center rounded border px-1 py-0.5 text-xs leading-none font-semibold">
 								BETA
 							</span>
 						</span>
@@ -577,7 +570,7 @@ export const ProjectCatalog = ({ type }: ProjectCatalogProps) => {
 						{/* Bookmarked Section */}
 						{getFavoriteProjects.data.length > 0 && (
 							<>
-								<p className="font-medium text-sm">
+								<p className="text-sm font-medium">
 									Bookmarked
 								</p>
 								<CatalogGrid variant={gridStyle}>
@@ -612,7 +605,7 @@ export const ProjectCatalog = ({ type }: ProjectCatalogProps) => {
 						{/* All Section Label */}
 						{Object.entries(metaFilters).length === 0 &&
 							nonBookmarked.length > 0 && (
-								<p className="font-medium text-sm">
+								<p className="text-sm font-medium">
 									All {config.name}s
 								</p>
 							)}

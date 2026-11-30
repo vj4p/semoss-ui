@@ -9,8 +9,6 @@ import BI from "@/assets/img/BI.png";
 import BIDark from "@/assets/img/BI-dark.png";
 import DevBanner from "@/assets/img/DevBanner.png";
 import DevBannerDark from "@/assets/img/DevBanner-dark.png";
-import Harness from "@/assets/img/Harness.svg";
-import HarnessDark from "@/assets/img/Harness-dark.svg";
 import Playwright from "@/assets/img/Playwright.svg";
 import PlaywrightDark from "@/assets/img/Playwright-dark.svg";
 import Terminal from "@/assets/img/Terminal.png";
@@ -63,7 +61,7 @@ export const LandingPage: React.FC = () => {
 						<div className="flex grow flex-row gap-6">
 							<div className="flex w-full flex-col items-start gap-2 sm:flex-row sm:items-center sm:justify-between">
 								<div className="flex flex-col gap-1">
-									<H4 className="font-bold text-foreground">
+									<H4 className="text-foreground font-bold">
 										Get started with our tool
 									</H4>
 									<Muted>
@@ -75,7 +73,7 @@ export const LandingPage: React.FC = () => {
 									asChild
 									variant="ghost"
 									size="default"
-									className="shrink-0 text-primary-text hover:bg-transparent hover:text-primary-text"
+									className="text-primary-text hover:text-primary-text shrink-0 hover:bg-transparent"
 								>
 									<Link to="/templates">
 										Browse Templates
@@ -134,7 +132,7 @@ export const LandingPage: React.FC = () => {
 
 				<div className="flex w-full flex-col gap-3">
 					<div className="flex-col gap-1">
-						<H4 className="font-bold text-foreground">
+						<H4 className="text-foreground font-bold">
 							Try these fan favorites
 						</H4>
 						<Muted>
@@ -148,14 +146,6 @@ export const LandingPage: React.FC = () => {
 							href="../../playground/dist/"
 							img={DevBanner}
 							darkImg={DevBannerDark}
-						/>
-
-						<SystemAppCard
-							name="Harness"
-							description="Run coding agents against your projects, review their changes, and track what they cost"
-							href="../../harness/dist/"
-							img={Harness}
-							darkImg={HarnessDark}
 						/>
 
 						<SystemAppCard

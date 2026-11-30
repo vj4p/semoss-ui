@@ -96,3 +96,16 @@ export const getPlaygroundAgentLinks = (
 export const isHarnessNativeAction = (
 	action: { toolMeta?: Record<string, unknown> | null } | null | undefined,
 ): boolean => Boolean(action?.toolMeta?.SMSS_HARNESS_NATIVE);
+
+/**
+ * Whether the result of a tool the user just executed should still be saved to the room.
+ *
+ * A decision shown in the chat is deliberately not "open" (it stays inline until the tool is opened in the
+ * sidebar), so requiring `isOpen` threw away the result of every in-chat Execute: the tool ran, and the card
+ * stayed on "Your input is needed" until the user opened the panel and ran it again. A call that is still
+ * waiting is wanted whether or not it is open; one that was cancelled or completed elsewhere is not.
+ */
+export const isToolResultWanted = (tool: {
+	isOpen: boolean;
+	status: string;
+}): boolean => tool.isOpen || tool.status === "INITIAL";
