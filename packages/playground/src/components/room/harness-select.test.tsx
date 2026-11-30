@@ -1,4 +1,4 @@
-import { cleanup, render, screen } from "@testing-library/react";
+import { cleanup, fireEvent, render, screen } from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { HarnessSelect } from "./harness-select";
 
@@ -47,8 +47,48 @@ describe("HarnessSelect", () => {
 	it("is locked once the chat has started", () => {
 		harnesses.list = BOTH;
 		render(<HarnessSelect disabled onChange={() => {}} />);
-		expect(screen.getByRole("combobox").hasAttribute("disabled")).toBe(
-			true,
-		);
+		for (const radio of screen.getAllByRole("radio")) {
+			expect(radio.hasAttribute("disabled")).toBe(true);
+		}
+	});
+
+	it("shows both harnesses as a toggle with the current one pressed", () => {
+		harnesses.list = BOTH;
+		render(<HarnessSelect value="claude_code" onChange={() => {}} />);
+		expect(
+			screen.getByRole("group", { name: "harness.label" }),
+		).toBeTruthy();
+		expect(
+			screen
+				.getByRole("radio", { name: "Claude Code" })
+				.getAttribute("aria-checked"),
+		).toBe("true");
+		expect(
+			screen
+				.getByRole("radio", { name: "SEMOSS native" })
+				.getAttribute("aria-checked"),
+		).toBe("false");
+	});
+
+	it("reports the harness that was clicked, and ignores a click on the active one", () => {
+		harnesses.list = BOTH;
+		const onChange = vi.fn();
+		render(<HarnessSelect onChange={onChange} />);
+		fireEvent.click(screen.getByRole("radio", { name: "Claude Code" }));
+		expect(onChange).toHaveBeenCalledWith("claude_code");
+		onChange.mockClear();
+		fireEvent.click(screen.getByRole("radio", { name: "SEMOSS native" }));
+		expect(onChange).not.toHaveBeenCalled();
+	});
+
+	it("falls back to a dropdown when there are more than three harnesses", () => {
+		harnesses.list = [
+			...BOTH,
+			{ name: "github_copilot_py", label: "GitHub Copilot" },
+			{ name: "other", label: "Other" },
+		];
+		render(<HarnessSelect onChange={() => {}} />);
+		expect(screen.getByRole("combobox")).toBeTruthy();
+		expect(screen.queryByRole("radio")).toBeNull();
 	});
 });
