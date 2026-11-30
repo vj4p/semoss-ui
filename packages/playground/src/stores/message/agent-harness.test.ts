@@ -7,7 +7,7 @@ import {
 import { runPixel } from "@semoss/sdk/react";
 import type { ThemeMap } from "@semoss/shared";
 import { RoomStore } from "../room/room.store";
-import { reconnectAgentRun } from "./agent-harness";
+import { harnessTypeForRun, reconnectAgentRun } from "./agent-harness";
 import { ResponseMessageStore } from "./response-message.store";
 
 vi.mock("@semoss/sdk/react", () => ({
@@ -142,4 +142,25 @@ test("a run that fails after a reload shows its error on the room", async () => 
 
 	await vi.waitFor(() => expect(room.error?.message).toBe(SPEND_LIMIT));
 	expect(room.isLoading).toBe(false);
+});
+
+test("a run starts with the harness picked for the room", () => {
+	expect(harnessTypeForRun({ harnessType: "claude_code" })).toBe(
+		"claude_code",
+	);
+	expect(harnessTypeForRun({ harnessType: "semoss" })).toBe("semoss");
+});
+
+test("a run sends no harness when none was picked", () => {
+	expect(harnessTypeForRun({})).toBeUndefined();
+	expect(harnessTypeForRun({ harnessType: "" })).toBeUndefined();
+});
+
+test("a saved agent keeps its own harness, so the room's pick is not sent", () => {
+	expect(
+		harnessTypeForRun({
+			harnessType: "semoss",
+			workspace: { workspace_id: "app-builder" },
+		}),
+	).toBeUndefined();
 });

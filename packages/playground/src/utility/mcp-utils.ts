@@ -87,3 +87,12 @@ export const getPlaygroundAgentLinks = (
 		: {}),
 	getAgentUrl: (id) => `#/agent/${id}`,
 });
+
+/**
+ * Whether a paused call belongs to a harness that runs its own tools (Claude Code). Those tools are not toolbox
+ * tools, so there is no schema to render a form from and the decision never executes anything here: approving
+ * lets the agent run the call itself once.
+ */
+export const isHarnessNativeAction = (
+	action: { toolMeta?: Record<string, unknown> | null } | null | undefined,
+): boolean => Boolean(action?.toolMeta?.SMSS_HARNESS_NATIVE);

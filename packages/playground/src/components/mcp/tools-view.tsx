@@ -14,8 +14,9 @@ import {
 import { ComponentToolView } from "@/features/tool-views/component-tool-view";
 import type { RoomStore } from "@/stores";
 import { decideAgentToolAction } from "@/stores/message/agent-harness";
-import { isAskExecutionMode } from "@/utility/mcp-utils";
+import { isAskExecutionMode, isHarnessNativeAction } from "@/utility/mcp-utils";
 import { ToolsDefaultView } from "./tools-default-view";
+import { ToolsHarnessApprovalView } from "./tools-harness-approval-view";
 import { ToolsServerView } from "./tools-server-view";
 
 const PLATFORM_URL = import.meta.env.VITE_PLATFORM_URL
@@ -342,6 +343,11 @@ export const ToolsView = observer(
 			return <ToolsServerView tool={liveTool} />;
 		}
 
+		// A call the agent harness will run itself (Claude Code) has no toolbox schema to build a form from.
+		if (liveTool && isHarnessNativeAction(liveTool.pendingAction)) {
+			return <ToolsHarnessApprovalView tool={liveTool} />;
+		}
+
 		return (
 			<div className="relative flex h-full w-full flex-col items-center justify-center overflow-hidden">
 				{isLoading && <Skeleton className="h-full w-full" />}
@@ -389,7 +395,7 @@ export const ToolsView = observer(
 									/>
 								</div>
 							) : (
-								<div className="p-3 text-destructive text-sm">
+								<div className="text-destructive p-3 text-sm">
 									The assistant sent an invalid input request
 									and it cannot be displayed.
 								</div>

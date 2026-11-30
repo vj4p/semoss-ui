@@ -1,5 +1,6 @@
 import { cleanup, render, screen } from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vitest";
+import { HarnessSelect } from "./harness-select";
 
 const harnesses = vi.hoisted(() => ({
 	list: [] as { name: string; label: string }[],
@@ -16,8 +17,6 @@ vi.mock("@semoss/shared", async (importOriginal) => ({
 		loading: false,
 	}),
 }));
-
-const { HarnessSelect } = await import("./harness-select");
 
 afterEach(cleanup);
 

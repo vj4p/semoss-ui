@@ -1119,16 +1119,17 @@ export const RoomInput: React.FC<RoomInputProps> = observer(
 											</TooltipContent>
 										</Tooltip>
 									)}
-									{room.mode === "agent" && (
-										<HarnessSelect
-											value={options.harnessType}
-											disabled={
-												isBusy ||
-												room.history.length > 0
-											}
-											onChange={handleHarnessChange}
-										/>
-									)}
+									{room.mode === "agent" &&
+										!agentChipWorkspace && (
+											<HarnessSelect
+												value={options.harnessType}
+												disabled={
+													isBusy ||
+													room.history.length > 0
+												}
+												onChange={handleHarnessChange}
+											/>
+										)}
 									<Tooltip disableHoverableContent={false}>
 										<TooltipTrigger asChild>
 											<span data-tour="tour-send">

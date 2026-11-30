@@ -30,6 +30,18 @@ import { ResponseMessageStore } from "./response-message.store";
 export const AGENT_HARNESS_TYPE = "semoss";
 
 /**
+ * The harness to start a run with: the one picked for the room, but never when a
+ * saved agent is selected, because that agent carries its own configured default
+ * (the backend applies it when none is sent). Undefined means "let the backend
+ * decide".
+ */
+export const harnessTypeForRun = (options: {
+	harnessType?: string;
+	workspace?: unknown;
+}): string | undefined =>
+	options.workspace ? undefined : options.harnessType || undefined;
+
+/**
  * Live AgentStores keyed by runId, so a decision made from the tool UI (which
  * only has the pendingAction, not the run's watcher) can poke the SAME
  * instance that's polling it, and reconnectAgentRun never mounts a second,
@@ -534,6 +546,7 @@ export const runAgentMessage = async (
 				command: text,
 				engine: room.model.engine_id,
 				agentId: room.options.workspace?.workspace_id,
+				harnessType: harnessTypeForRun(room.options),
 				media: media,
 			},
 			room.insightId,
