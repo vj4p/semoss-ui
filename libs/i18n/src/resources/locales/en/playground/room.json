@@ -86,7 +86,7 @@
 	},
 	"modes": {
 		"ask": "Chat",
-		"agent": "Agent",
+		"agent": "Harness",
 		"exitAgent": "Switch to chat",
 		"selectedAgent": "Agent: {{name}}",
 		"defaultAgent": "Default Agent",

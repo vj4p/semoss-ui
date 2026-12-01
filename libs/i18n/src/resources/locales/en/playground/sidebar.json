@@ -102,7 +102,7 @@
 				"modeDescription": "Whether a new chat starts as a chat or with an agent.",
 				"modes": {
 					"chat": "Chat",
-					"agent": "Agent"
+					"agent": "Harness"
 				},
 				"agent": "Agent",
 				"agentDescription": "The agent a new chat in agent mode runs.",
