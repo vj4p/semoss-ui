@@ -450,7 +450,8 @@ test("keeps an existing room's agent read-only", () => {
 	expect(screen.queryByRole("dialog")).toBeNull();
 });
 
-test("an existing agent room without a saved agent shows a read-only Default Agent pill", () => {
+test("when the agent decides the mode, an existing agent room without a saved agent shows a read-only Default Agent pill", () => {
+	featureFlags.modeFollowsAgent = true;
 	const { rerender } = render(
 		<RoomInput
 			{...defaultProps}
@@ -474,7 +475,8 @@ test("an existing agent room without a saved agent shows a read-only Default Age
 	).toBeNull();
 });
 
-test("a new chat in agent mode without a saved agent shows an editable Default Agent pill", () => {
+test("when the agent decides the mode, a new chat without a saved agent shows an editable Default Agent pill", () => {
+	featureFlags.modeFollowsAgent = true;
 	render(
 		<RoomInput
 			{...defaultProps}
@@ -487,6 +489,21 @@ test("a new chat in agent mode without a saved agent shows an editable Default A
 	expect(pill).not.toHaveAttribute("aria-disabled");
 	fireEvent.click(pill);
 	expect(screen.getByRole("dialog", { name: "AGENT" })).toBeVisible();
+});
+
+test("a harness chat with no saved agent shows no Default Agent chip", () => {
+	featureFlags.enableAgentHarness = true;
+	render(
+		<RoomInput
+			{...defaultProps}
+			room={{ ...defaultProps.room, mode: "agent" } as RoomStore}
+			onMcpChange={vi.fn()}
+			onWorkspaceChange={vi.fn()}
+		/>,
+	);
+	expect(
+		screen.queryByRole("button", { name: "modes.defaultAgent" }),
+	).toBeNull();
 });
 
 test("keeps optimizer beside the editor after typing and disables it while busy", () => {
@@ -637,10 +654,10 @@ test("new chats choose execution mode separately from the saved agent", async ()
 	expect(screen.queryByRole("dialog")).toBeNull();
 	expect(add).toHaveFocus();
 	rerender(<RoomInput {...props} room={defaultProps.room} />);
-	// agent mode with no saved agent runs Default Agent, which the pill names
+	// harness mode with no saved agent shows no "Default Agent" chip: the + menu offers Select agent
 	expect(
-		screen.getByRole("button", { name: "modes.defaultAgent" }),
-	).toBeVisible();
+		screen.queryByRole("button", { name: "modes.defaultAgent" }),
+	).toBeNull();
 	await user.click(add);
 	expect(
 		screen.getByRole("menuitemradio", { name: "modes.agent" }),
@@ -649,7 +666,7 @@ test("new chats choose execution mode separately from the saved agent", async ()
 	expect(onExitAgentHarness).toHaveBeenCalledTimes(1);
 	await user.click(add);
 	await user.click(
-		screen.getByRole("menuitem", { name: "modes.selectedAgent" }),
+		screen.getByRole("menuitem", { name: "menuWorkspace.selectAgent" }),
 	);
 	expect(screen.getByRole("dialog", { name: "AGENT" })).toBeVisible();
 	await user.click(screen.getByRole("button", { name: "Close picker" }));

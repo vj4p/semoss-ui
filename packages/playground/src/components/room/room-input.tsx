@@ -340,10 +340,16 @@ export const RoomInput: React.FC<RoomInputProps> = observer(
 		const agentChipWorkspace = options.workspace ?? null;
 		// agent mode with no saved agent runs the default agent
 		const isDefaultAgent = room.mode === "agent" && !agentChipWorkspace;
+		// With a Chat / Harness choice, the harness toggle and the + menu cover agent mode, so no chip names a chat
+		// with no saved agent. Where the agent picker decides the mode (`modeFollowsAgent`) the chip is the only
+		// sign of it, so it stays.
+		const showDefaultAgent =
+			isDefaultAgent &&
+			Boolean(root.theme.featureFlags?.modeFollowsAgent);
 		const agentName =
 			agentChipWorkspace?.name ||
 			agentChipWorkspace?.workspace_id ||
-			(isDefaultAgent ? t("modes.defaultAgent") : "");
+			(showDefaultAgent ? t("modes.defaultAgent") : "");
 		const modelName = model?.engine_display_name || model?.app_name || "";
 		const history = room.history;
 		const historyEntries = useMemo(
@@ -931,7 +937,7 @@ export const RoomInput: React.FC<RoomInputProps> = observer(
 														canChooseMode
 													}
 													isDefaultAgent={
-														isDefaultAgent
+														showDefaultAgent
 													}
 													onOpenChange={setMenuOpen}
 													onOpenMcpOverlay={
@@ -941,7 +947,8 @@ export const RoomInput: React.FC<RoomInputProps> = observer(
 											</DropdownMenuContent>
 										</DropdownMenu>
 									)}
-									{(agentChipWorkspace || isDefaultAgent) && (
+									{(agentChipWorkspace ||
+										showDefaultAgent) && (
 										<Tooltip
 											disableHoverableContent={false}
 										>
