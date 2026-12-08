@@ -1130,6 +1130,7 @@ export const RoomInput: React.FC<RoomInputProps> = observer(
 										!agentChipWorkspace && (
 											<HarnessSelect
 												value={options.harnessType}
+												modelId={room.model?.engine_id}
 												disabled={
 													isBusy ||
 													room.history.length > 0

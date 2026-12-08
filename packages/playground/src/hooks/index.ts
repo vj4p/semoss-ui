@@ -1,4 +1,5 @@
 export * from "./use-active-index";
+export * from "./use-agent-harness-viability";
 export * from "./use-chat";
 export * from "./use-graceful-errors";
 export * from "./use-markdown-typewriter";

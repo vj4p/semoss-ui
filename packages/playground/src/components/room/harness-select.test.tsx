@@ -1,9 +1,14 @@
 import { cleanup, fireEvent, render, screen } from "@testing-library/react";
-import { afterEach, describe, expect, it, vi } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import type { AgentHarnessViability } from "@/api/agent-harness";
 import { HarnessSelect } from "./harness-select";
 
 const harnesses = vi.hoisted(() => ({
 	list: [] as { name: string; label: string }[],
+}));
+
+const viability = vi.hoisted(() => ({
+	current: null as AgentHarnessViability | null,
 }));
 
 vi.mock("@semoss/shared", async (importOriginal) => ({
@@ -17,6 +22,15 @@ vi.mock("@semoss/shared", async (importOriginal) => ({
 		loading: false,
 	}),
 }));
+
+vi.mock("@/hooks/use-agent-harness-viability", () => ({
+	useAgentHarnessViability: (modelId: string | undefined) =>
+		modelId ? viability.current : null,
+}));
+
+beforeEach(() => {
+	viability.current = null;
+});
 
 afterEach(cleanup);
 
@@ -90,5 +104,89 @@ describe("HarnessSelect", () => {
 		render(<HarnessSelect onChange={() => {}} />);
 		expect(screen.getByRole("combobox")).toBeTruthy();
 		expect(screen.queryByRole("radio")).toBeNull();
+	});
+	describe("Claude Code's fit with the model", () => {
+		const WARN: AgentHarnessViability = {
+			status: "WARN",
+			effectiveWindow: 32000,
+			minimumWindow: 15000,
+			recommendedWindow: 64000,
+		};
+
+		it("warns once Claude Code is picked and the window is small", () => {
+			harnesses.list = BOTH;
+			viability.current = WARN;
+			render(
+				<HarnessSelect
+					value="claude_code"
+					modelId="model-1"
+					onChange={() => {}}
+				/>,
+			);
+			expect(
+				screen.getByRole("img", { name: /harness\.viability\.warn/ }),
+			).toBeTruthy();
+			// a warning does not take the choice away
+			expect(
+				screen
+					.getByRole("radio", { name: "Claude Code" })
+					.hasAttribute("disabled"),
+			).toBe(false);
+		});
+
+		it("stays quiet about a small window while SEMOSS native is picked", () => {
+			harnesses.list = BOTH;
+			viability.current = WARN;
+			render(<HarnessSelect modelId="model-1" onChange={() => {}} />);
+			expect(screen.queryByRole("img")).toBeNull();
+		});
+
+		it("disables Claude Code and says why when the window is too small", () => {
+			harnesses.list = BOTH;
+			viability.current = {
+				status: "BLOCKED",
+				effectiveWindow: 8000,
+				minimumWindow: 15000,
+				recommendedWindow: 64000,
+			};
+			const onChange = vi.fn();
+			render(<HarnessSelect modelId="model-1" onChange={onChange} />);
+			const claude = screen.getByRole("radio", { name: "Claude Code" });
+			expect(claude.hasAttribute("disabled")).toBe(true);
+			expect(
+				screen
+					.getByRole("radio", { name: "SEMOSS native" })
+					.hasAttribute("disabled"),
+			).toBe(false);
+			expect(
+				screen.getByRole("img", {
+					name: /harness\.viability\.blocked/,
+				}),
+			).toBeTruthy();
+			fireEvent.click(claude);
+			expect(onChange).not.toHaveBeenCalled();
+		});
+
+		it.each([
+			[
+				"a window that is fine",
+				{ status: "OK" } as AgentHarnessViability,
+			],
+			["a window nobody could determine", null],
+		])("shows nothing and blocks nothing for %s", (_, result) => {
+			harnesses.list = BOTH;
+			viability.current = result;
+			render(
+				<HarnessSelect
+					value="claude_code"
+					modelId="model-1"
+					onChange={() => {}}
+				/>,
+			);
+			expect(screen.queryByRole("img")).toBeNull();
+			for (const radio of screen.getAllByRole("radio")) {
+				expect(radio.hasAttribute("disabled")).toBe(false);
+			}
+		});
 	});
 });

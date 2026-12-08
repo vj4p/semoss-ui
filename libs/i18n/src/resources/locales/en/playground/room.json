@@ -67,6 +67,10 @@
 	"harness": {
 		"label": "Agent harness",
 		"description": "Which agent loop runs your messages.",
+		"viability": {
+			"warn": "This model's usable context window is {{window}} tokens. Below {{recommended}}, Claude Code compacts its context roughly every few large turns.",
+			"blocked": "This model's usable context window ({{window}} tokens) is too small for Claude Code, which needs at least {{minimum}}."
+		},
 		"shellCaution": "Runs its own tools outside this room's toolbox, including shell commands. Scope is set by the deployment's agent sandbox policy.",
 		"types": {
 			"semoss": {
