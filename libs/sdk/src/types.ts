@@ -405,7 +405,7 @@ export interface AgentRunSnapshot {
 
 /**
  * One item produced by a run — a model message, a reasoning summary, a tool
- * call, or a subagent. Each variant's `kind` also doubles as its discriminant
+ * call, a subagent, a context-usage report, or a compaction. Each variant's `kind` also doubles as its discriminant
  * in AgentRunItemEvent.
  */
 export type AgentRunItem =
@@ -470,6 +470,38 @@ export type AgentRunItem =
 			error?: string;
 			/** Set once status is COMPLETED. */
 			resultPreview?: string;
+	  }
+	| {
+			/** `<runId>:context` — one per run; every later report replaces the last. */
+			id: string;
+			kind: "context_usage";
+			/** Tokens in the context, as the CLI counted them (can lag one turn). */
+			totalTokens?: number;
+			/** The window the CLI works against — the effective one, not the model's advertised one. */
+			maxTokens?: number;
+			/** The window before the CLI's own reservations. */
+			rawMaxTokens?: number;
+			/** `totalTokens` as a percentage of `maxTokens`. */
+			percentage?: number;
+			/** Token count at which the CLI compacts on its own. */
+			autoCompactThreshold?: number;
+			isAutoCompactEnabled?: boolean;
+			/** The latest turn's input tokens — fresher than `totalTokens`, so prefer it for display. */
+			lastInputTokens?: number;
+	  }
+	| {
+			/** A stable id shared by this compaction's started and completed events. */
+			id: string;
+			kind: "compaction";
+			/** Reuses the tool statuses: RUNNING, then COMPLETED or FAILED. */
+			status: "RUNNING" | "COMPLETED" | "FAILED";
+			/** What started it, e.g. `auto` or `manual`. */
+			trigger?: string;
+			/** Context tokens before compacting. */
+			preTokens?: number;
+			/** Context tokens after compacting. */
+			postTokens?: number;
+			durationMs?: number;
 	  };
 
 /**

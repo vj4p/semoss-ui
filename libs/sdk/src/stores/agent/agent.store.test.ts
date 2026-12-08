@@ -201,6 +201,57 @@ describe("applyAgentRunItemEvent", () => {
 		expect(state.itemOrder).toEqual(["m9"]);
 		expect(state.itemsById.m9).toMatchObject({ text: "full text" });
 	});
+
+	it("replaces a context_usage item on every report without growing the order", () => {
+		const usage = (lastInputTokens: number): AgentRunItem => ({
+			id: "run-1:context",
+			kind: "context_usage",
+			lastInputTokens,
+			maxTokens: 32000,
+		});
+		let state = createAgentRunItemsState();
+		state = applyAgentRunItemEvent(state, completedEvent(1, usage(1000)));
+		state = applyAgentRunItemEvent(state, completedEvent(2, usage(9000)));
+
+		expect(state.itemOrder).toEqual(["run-1:context"]);
+		expect(state.itemsById["run-1:context"]).toMatchObject({
+			kind: "context_usage",
+			lastInputTokens: 9000,
+			maxTokens: 32000,
+		});
+	});
+
+	it("takes a compaction from RUNNING to COMPLETED under one id", () => {
+		let state = createAgentRunItemsState();
+		state = applyAgentRunItemEvent(
+			state,
+			startedEvent(1, {
+				id: "run-1:compact:1",
+				kind: "compaction",
+				status: "RUNNING",
+				trigger: "manual",
+			}),
+		);
+		state = applyAgentRunItemEvent(
+			state,
+			completedEvent(2, {
+				id: "run-1:compact:1",
+				kind: "compaction",
+				status: "COMPLETED",
+				trigger: "manual",
+				preTokens: 18000,
+				postTokens: 3000,
+				durationMs: 4200,
+			}),
+		);
+
+		expect(state.itemOrder).toEqual(["run-1:compact:1"]);
+		expect(state.itemsById["run-1:compact:1"]).toMatchObject({
+			status: "COMPLETED",
+			preTokens: 18000,
+			postTokens: 3000,
+		});
+	});
 });
 
 describe("AgentStore.watch", () => {
