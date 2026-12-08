@@ -171,6 +171,7 @@ export interface AbstractPixelMessage {
 		| PixelMessageToolCallPart
 		| PixelMessageToolResultPart
 		| PixelMessageSubagentPart
+		| PixelMessageCompactionPart
 	)[];
 	tokens: number;
 	agentRun?: AgentRunMessageContext;
@@ -204,6 +205,7 @@ export interface ResponsePixelMessage extends AbstractPixelMessage {
 		| PixelMessageToolCallPart
 		| PixelMessageToolResultPart
 		| PixelMessageSubagentPart
+		| PixelMessageCompactionPart
 	)[];
 	ornaments: {
 		modelName?: string;
@@ -336,6 +338,22 @@ export interface PixelMessageSubagentPart {
 		resultPreview?: string;
 		/** Set once status is FAILED. */
 		error?: string;
+	};
+}
+
+/**
+ * A context compaction in a harness run — see agent-harness.ts. Live only: it
+ * is never persisted, so it is gone after a reload.
+ */
+export interface PixelMessageCompactionPart {
+	type: "COMPACTION";
+	compaction: {
+		id: string;
+		status: "RUNNING" | "COMPLETED" | "FAILED";
+		/** Context tokens before compacting, once known. */
+		preTokens?: number;
+		/** Context tokens after compacting, once known. */
+		postTokens?: number;
 	};
 }
 

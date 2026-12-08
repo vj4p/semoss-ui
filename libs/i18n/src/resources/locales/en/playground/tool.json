@@ -61,6 +61,12 @@
 		"notFound": "Subagent not found",
 		"noResult": "No response yet"
 	},
+	"compaction": {
+		"running": "Compacting context…",
+		"completed": "Context compacted",
+		"completedTokens": "Context compacted: {{before}} to {{after}} tokens",
+		"failed": "Context compaction failed"
+	},
 	"plan": {
 		"title": "Plan",
 		"loading": "Reading the plan…",

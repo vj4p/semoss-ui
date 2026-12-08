@@ -536,7 +536,8 @@ paramValues=[${JSON.stringify({
 					part.text.replace(/[\s\u00AD\u200B-\u200D\u2060]/g, "")
 						.length > 0) ||
 				part.type === "MEDIA" ||
-				part.type === "TOOL_CALL",
+				part.type === "TOOL_CALL" ||
+				part.type === "COMPACTION",
 		);
 	}
 
@@ -563,7 +564,8 @@ paramValues=[${JSON.stringify({
 					(part.type === "TEXT" && part.text.length > 0) ||
 					(part.type === "THINKING" && part.thinking.length > 0) ||
 					part.type === "MEDIA" ||
-					part.type === "SUBAGENT",
+					part.type === "SUBAGENT" ||
+					part.type === "COMPACTION",
 			)
 		);
 	}

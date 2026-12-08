@@ -24,7 +24,11 @@ import { ConversationScrollContext } from "@/features/conversation/conversation-
 import { ModelRouterAttribution } from "@/features/conversation/model-router-attribution";
 import { useChat } from "@/hooks/use-chat";
 import { useGracefulErrors } from "@/hooks/use-graceful-errors";
-import { decideAgentToolAction } from "@/stores/message/agent-harness";
+import {
+	COMPACT_COMMAND,
+	decideAgentToolAction,
+	usesClaudeCodeHarness,
+} from "@/stores/message/agent-harness";
 import type { InputMessageStore } from "@/stores/message/input-message.store";
 import { ResponseMessageStore } from "@/stores/message/response-message.store";
 import type { RoomStore } from "@/stores/room/room.store";
@@ -84,6 +88,17 @@ export const RoomContent = observer(({ room }: RoomContentProps) => {
 	const handleCompactMessages = async (
 		strategy?: "TOOL_PRUNE" | "SUMMARY" | "AUTO",
 	) => {
+		// Claude Code keeps its own context, which SEMOSS's compaction cannot
+		// reach; its CLI compacts when it is sent /compact, as any message.
+		if (usesClaudeCodeHarness(room)) {
+			try {
+				await handlePrompt(COMPACT_COMMAND, []);
+			} catch {
+				toast.error(t("settings.compactError"));
+			}
+			return;
+		}
+
 		try {
 			const result = await room.compactMessages(strategy);
 			if (result === "skipped") {
@@ -467,14 +482,14 @@ export const RoomContent = observer(({ room }: RoomContentProps) => {
 	return (
 		<div
 			className={cn(
-				"@container flex h-full w-full min-w-0 flex-col border-2 border-transparent bg-background",
+				"bg-background @container flex h-full w-full min-w-0 flex-col border-2 border-transparent",
 				isDragging && "border-primary",
 			)}
 		>
 			<div className="relative w-full flex-1 overflow-hidden">
 				<ScrollArea
 					// Force Radix's table-display viewport wrapper to block so wide content can't push the column past the viewport width
-					className="[&_[data-slot=scroll-area-viewport]>div]:block! h-full w-full overflow-hidden"
+					className="h-full w-full overflow-hidden [&_[data-slot=scroll-area-viewport]>div]:block!"
 					viewportRef={(ele) => {
 						setScrollEle(ele);
 					}}
@@ -484,7 +499,7 @@ export const RoomContent = observer(({ room }: RoomContentProps) => {
 							setContentEle(ele);
 						}}
 					>
-						<div className="mx-auto box-content flex max-w-3xl flex-col gap-4 @md:px-6 px-4 pt-20 pb-6 md:pt-17">
+						<div className="mx-auto box-content flex max-w-3xl flex-col gap-4 px-4 pt-20 pb-6 md:pt-17 @md:px-6">
 							{room.agentGreeting && (
 								<RoomGreeting
 									room={room}
@@ -508,7 +523,7 @@ export const RoomContent = observer(({ room }: RoomContentProps) => {
 										<React.Fragment key={m.key}>
 											{showModelName && (
 												<div className="relative mb-4 flex flex-col items-center justify-center">
-													<Muted className="z-10 bg-background px-2 text-xs leading-normal">
+													<Muted className="bg-background z-10 px-2 text-xs leading-normal">
 														{m.ornaments.modelName}
 													</Muted>
 													<Separator className="absolute top-1/2" />
@@ -583,7 +598,7 @@ export const RoomContent = observer(({ room }: RoomContentProps) => {
 							)}
 						</div>
 						{room.error ? (
-							<div className="mx-auto flex w-full max-w-3xl items-center gap-3 rounded-lg border border-destructive/50 bg-destructive/5 p-3 text-destructive text-sm shadow-sm">
+							<div className="border-destructive/50 bg-destructive/5 text-destructive mx-auto flex w-full max-w-3xl items-center gap-3 rounded-lg border p-3 text-sm shadow-sm">
 								<div className="flex h-10 w-10 items-center justify-center rounded-full">
 									<TriangleAlertIcon
 										aria-hidden="true"
@@ -640,7 +655,7 @@ export const RoomContent = observer(({ room }: RoomContentProps) => {
 					</Tooltip>
 				)}
 			</div>
-			<div className="flex w-full shrink-0 flex-col @md:px-6 px-4 py-4">
+			<div className="flex w-full shrink-0 flex-col px-4 py-4 @md:px-6">
 				<div className="mx-auto flex w-full max-w-3xl flex-col">
 					<RoomInput
 						predefinedPrompts={room.options.predefinedPrompts}

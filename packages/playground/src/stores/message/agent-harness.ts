@@ -1,5 +1,6 @@
 import { runInAction } from "mobx";
 import type {
+	AgentRunItem,
 	AgentRunItemEvent,
 	AgentRunItemsState,
 	AgentRunSnapshot,
@@ -15,6 +16,7 @@ import {
 	STREAMING_PLACEHOLDER_ID,
 } from "@/constants";
 import type {
+	PixelMessageCompactionPart,
 	PixelMessageSubagentPart,
 	PixelMessageToolCallPart,
 	ResponsePixelMessage,
@@ -40,6 +42,38 @@ export const harnessTypeForRun = (options: {
 	workspace?: unknown;
 }): string | undefined =>
 	options.workspace ? undefined : options.harnessType || undefined;
+
+/**
+ * The harness id of the Claude Code CLI, as the backend registers it.
+ */
+export const CLAUDE_CODE_HARNESS_TYPE = "claude_code";
+
+/**
+ * What a manual compaction should keep, in the same spirit as SEMOSS's own
+ * summary compaction. One line, because it is sent as the argument of the CLI's
+ * `/compact` command. Shared so every way of starting a compaction asks for the
+ * same thing.
+ */
+export const COMPACT_INSTRUCTIONS =
+	"Summarize the conversation so work can continue. Keep every file path touched or discussed, the decisions made and why, the open TODOs and next steps, and the user's stated preferences and constraints. Drop pleasantries, resolved dead ends and verbose tool output.";
+
+/**
+ * The message that compacts a Claude Code chat. The CLI treats it as its own
+ * `/compact` command, so it runs as an ordinary harness run.
+ */
+export const COMPACT_COMMAND = `/compact ${COMPACT_INSTRUCTIONS}`;
+
+/**
+ * Whether a room's runs go to the Claude Code harness. A selected saved agent
+ * carries its own harness, so that case is not Claude Code as far as the
+ * picker knows (see {@link harnessTypeForRun}).
+ */
+export const usesClaudeCodeHarness = (room: {
+	mode: string;
+	options: { harnessType?: string; workspace?: unknown };
+}): boolean =>
+	room.mode === "agent" &&
+	harnessTypeForRun(room.options) === CLAUDE_CODE_HARNESS_TYPE;
 
 /**
  * Live AgentStores keyed by runId, so a decision made from the tool UI (which
@@ -201,6 +235,66 @@ const findSubagentPart = (
 			part.type === "SUBAGENT" && part.subagent.id === id,
 	);
 
+const findCompactionPart = (
+	responseMessage: ResponseMessageStore,
+	id: string,
+): PixelMessageCompactionPart | undefined =>
+	responseMessage.parts.find(
+		(part): part is PixelMessageCompactionPart =>
+			part.type === "COMPACTION" && part.compaction.id === id,
+	);
+
+/**
+ * Hand a context-usage report to the room, so the usage ring follows the run's
+ * real context. The CLI's `totalTokens` lags a turn behind, so the latest
+ * turn's input size is preferred when the report has one.
+ */
+const applyContextUsage = (
+	room: RoomStore,
+	item: Extract<AgentRunItem, { kind: "context_usage" }>,
+) => {
+	const used = item.lastInputTokens ?? item.totalTokens;
+	if (typeof used !== "number") {
+		return;
+	}
+	room.setAgentContextUsage({
+		used,
+		max: typeof item.maxTokens === "number" ? item.maxTokens : undefined,
+	});
+};
+
+/**
+ * Show a compaction as one part that changes in place: added while it runs,
+ * then filled in with its outcome. A finished compaction also resets the usage
+ * ring to the size it reports, since the next usage report only arrives with
+ * the next turn.
+ */
+const applyCompaction = (
+	responseMessage: ResponseMessageStore,
+	item: Extract<AgentRunItem, { kind: "compaction" }>,
+) => {
+	const compaction = {
+		id: item.id,
+		status: item.status,
+		preTokens: item.preTokens,
+		postTokens: item.postTokens,
+	};
+	const part = findCompactionPart(responseMessage, item.id);
+	if (part) {
+		part.compaction = compaction;
+	} else {
+		responseMessage.parts.push({ type: "COMPACTION", compaction });
+	}
+
+	const room = responseMessage.room;
+	if (item.status === "COMPLETED" && typeof item.postTokens === "number") {
+		room.setAgentContextUsage({
+			used: item.postTokens,
+			max: room.agentContextUsage?.max,
+		});
+	}
+};
+
 /**
  * Apply one agent-run item event onto the response message. Must already be
  * inside a mobx action. Tool status reads from `items` (the SDK's
@@ -216,6 +310,11 @@ const applyAgentRunItem = (
 
 	if (event.type === "item.started") {
 		const { item } = event;
+		if (item.kind === "context_usage") {
+			// not content, so it must not clear isThinking below
+			applyContextUsage(room, item);
+			return;
+		}
 		// The sequential reveal queue (response-message.tsx) holds on the last
 		// part while isThinking is true, waiting for more content on that same
 		// part — fine for streamed deltas, but agent-run items arrive as
@@ -257,6 +356,8 @@ const applyAgentRunItem = (
 					error: item.error,
 				},
 			});
+		} else if (item.kind === "compaction") {
+			applyCompaction(responseMessage, item);
 		}
 		return;
 	}
@@ -312,6 +413,10 @@ const applyAgentRunItem = (
 			part.subagent.resultPreview = item.resultPreview;
 			part.subagent.error = item.error;
 		}
+	} else if (item.kind === "context_usage") {
+		applyContextUsage(room, item);
+	} else if (item.kind === "compaction") {
+		applyCompaction(responseMessage, item);
 	}
 	// message/reasoning completion carries no new text (see comment above).
 };

@@ -76,6 +76,16 @@ const getStoredMcp = (mcp: MCPConfig[] = []): MCPConfig[] =>
 const getStoredOptionsKey = (options: { mcp?: MCPConfig[] }): string =>
 	stringifyJsonWithSortedKeys({ ...options, mcp: getStoredMcp(options.mcp) });
 
+/**
+ * A harness run's reported context size, for the usage ring.
+ */
+export interface AgentContextUsage {
+	/** Tokens in the run's context. */
+	used: number;
+	/** The window the run works against, when it reported one. */
+	max?: number;
+}
+
 interface RoomStoreInterface {
 	/**
 	 * ID of the room
@@ -277,6 +287,17 @@ export class RoomStore {
 
 	/** The files queued for the room's next message. */
 	readonly contextItems: ContextItemsStore;
+
+	/**
+	 * The context size a harness run last reported, or null before one has.
+	 *
+	 * A harness run keeps its own context, so the message token counts that
+	 * {@link tokensUsed} walks do not describe it. The Claude Code CLI reports
+	 * its real size and window on the run stream instead, and the usage ring
+	 * reads that. Live only: it is not saved with the room, so it is gone after
+	 * a reload until the next run reports again.
+	 */
+	agentContextUsage: AgentContextUsage | null = null;
 
 	constructor(options: {
 		theme: ThemeMap["playground"];
@@ -613,6 +634,10 @@ export class RoomStore {
 	 * with non-zero tokens — one incremental, one cumulative (INPUT or proxy RESPONSE).
 	 */
 	get tokensUsed() {
+		if (this.agentContextUsage) {
+			return this.agentContextUsage.used;
+		}
+
 		let currMessage = this.tail as AbstractMessageStore;
 		let tokensUsed = 0;
 		while (currMessage) {
@@ -1353,6 +1378,15 @@ export class RoomStore {
 	 */
 	setIsLoading = (isLoading: boolean): void => {
 		this._store.isLoading = isLoading;
+	};
+
+	/**
+	 * Record the context size a harness run reported, for the usage ring.
+	 * Public because the run's stream handler lives outside the store.
+	 * @param usage - the reported size, or null to fall back to message counts
+	 */
+	setAgentContextUsage = (usage: AgentContextUsage | null): void => {
+		this.agentContextUsage = usage;
 	};
 
 	/**

@@ -20,7 +20,8 @@ export function groupToolActivity<T>(
 			(part.type === "TEXT" && part.text) ||
 			(part.type === "THINKING" && part.thinking) ||
 			part.type === "MEDIA" ||
-			part.type === "SUBAGENT"
+			part.type === "SUBAGENT" ||
+			part.type === "COMPACTION"
 		) {
 			current = null;
 		}

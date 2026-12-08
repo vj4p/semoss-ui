@@ -51,6 +51,7 @@ import { useRoot } from "@/hooks/use-root";
 import { InputMessageStore } from "@/stores/message/input-message.store";
 import type { ResponseMessageStore } from "@/stores/message/response-message.store";
 import type { RoomStore } from "@/stores/room/room.store";
+import { ResponseMessageCompaction } from "./response-message-compaction";
 import { ResponseMessageSubagent } from "./response-message-subagent";
 import { ResponseMessageText } from "./response-message-text";
 import { ResponseMessageToolGroup } from "./response-message-tool-group";
@@ -408,12 +409,12 @@ export const ResponseMessage = observer(
 									});
 								}
 							};
-							return isImage && !!p.mediaInfo.base64Data ? (
-								<Tooltip key={`${message.id}-part-${pIdx}`}>
+							return isImage && p.mediaInfo.base64Data ? (
+								<Tooltip key={key}>
 									<TooltipTrigger asChild>
 										<button
 											type="button"
-											className="w-fit cursor-zoom-in overflow-hidden rounded-lg border border-border"
+											className="border-border w-fit cursor-zoom-in overflow-hidden rounded-lg border"
 											onClick={handleClick}
 											aria-label={`View ${p.mediaInfo.fileName}`}
 										>
@@ -431,20 +432,20 @@ export const ResponseMessage = observer(
 									</TooltipContent>
 								</Tooltip>
 							) : (
-								<div key={`${message.id}-part-${pIdx}`}>
+								<div key={key}>
 									<Tooltip>
 										<TooltipTrigger asChild>
 											<button
 												type="button"
-												className="group relative flex size-22 cursor-pointer flex-col items-center justify-center gap-1 overflow-hidden rounded-md border border-border bg-muted"
+												className="group border-border bg-muted relative flex size-22 cursor-pointer flex-col items-center justify-center gap-1 overflow-hidden rounded-md border"
 												onClick={handleClick}
 												aria-label={`View ${p.mediaInfo.fileName}`}
 											>
 												<Icon
-													className="size-8 shrink-0 text-muted-foreground"
+													className="text-muted-foreground size-8 shrink-0"
 													strokeWidth={1.25}
 												/>
-												<span className="max-w-16 truncate font-medium text-muted-foreground text-xs uppercase">
+												<span className="text-muted-foreground max-w-16 truncate text-xs font-medium uppercase">
 													{ext}
 												</span>
 											</button>
@@ -487,6 +488,10 @@ export const ResponseMessage = observer(
 									message={message}
 									part={p}
 								/>
+							);
+						} else if (p.type === "COMPACTION") {
+							return (
+								<ResponseMessageCompaction key={key} part={p} />
 							);
 						}
 
@@ -889,11 +894,11 @@ export const ResponseMessage = observer(
 				>
 					<DialogContent className="flex h-[80vh] max-w-4xl flex-col gap-3 p-4">
 						<div className="flex items-center gap-2 border-b pb-3">
-							<div className="flex size-7 shrink-0 items-center justify-center rounded-md bg-muted">
-								<FileBadgeIcon className="size-4 text-muted-foreground" />
+							<div className="bg-muted flex size-7 shrink-0 items-center justify-center rounded-md">
+								<FileBadgeIcon className="text-muted-foreground size-4" />
 							</div>
 							<span
-								className="truncate text-muted-foreground text-sm"
+								className="text-muted-foreground truncate text-sm"
 								title={previewPdf?.fileName}
 							>
 								{previewPdf?.fileName}
@@ -906,7 +911,7 @@ export const ResponseMessage = observer(
 								type="application/pdf"
 								aria-label={`Preview of ${previewPdf.fileName}`}
 							>
-								<p className="p-4 text-muted-foreground text-sm">
+								<p className="text-muted-foreground p-4 text-sm">
 									Your browser doesn't support PDF viewing.
 								</p>
 							</object>
@@ -922,11 +927,11 @@ export const ResponseMessage = observer(
 				>
 					<DialogContent className="flex h-[calc(100vh-2rem)] max-h-[calc(100vh-2rem)] w-[calc(100vw-2rem)] max-w-[calc(100vw-2rem)] flex-col gap-3 p-4 sm:max-w-[calc(100vw-2rem)]">
 						<div className="flex items-center gap-2 border-b pb-3">
-							<div className="flex size-7 shrink-0 items-center justify-center rounded-md bg-muted">
-								<ImageIcon className="size-4 text-muted-foreground" />
+							<div className="bg-muted flex size-7 shrink-0 items-center justify-center rounded-md">
+								<ImageIcon className="text-muted-foreground size-4" />
 							</div>
 							<span
-								className="truncate text-muted-foreground text-sm"
+								className="text-muted-foreground truncate text-sm"
 								title={previewImage?.fileName}
 							>
 								{previewImage?.fileName}

@@ -1,6 +1,7 @@
 import { act, render } from "@testing-library/react";
 import type { PropsWithChildren } from "react";
 import { beforeEach, expect, test, vi } from "vitest";
+import { COMPACT_COMMAND } from "@/stores/message/agent-harness";
 import type { RoomStore } from "@/stores/room/room.store";
 import { RoomContent } from "./room-content";
 
@@ -15,6 +16,7 @@ const mocks = vi.hoisted(() => {
 	return {
 		MockResponseMessageStore,
 		scrollTo: vi.fn(),
+		roomInputProps: {} as { onCompact?: (strategy?: string) => unknown },
 	};
 });
 
@@ -57,7 +59,12 @@ vi.mock("@/components/message/input-message", () => ({
 vi.mock("@/components/message/response-message", () => ({
 	ResponseMessage: () => null,
 }));
-vi.mock("@/components/room/room-input", () => ({ RoomInput: () => null }));
+vi.mock("@/components/room/room-input", () => ({
+	RoomInput: (props: { onCompact?: (strategy?: string) => unknown }) => {
+		mocks.roomInputProps = props;
+		return null;
+	},
+}));
 vi.mock("@/contexts/file-drag-context", () => ({
 	useFileDrag: () => ({ isDragging: false }),
 }));
@@ -181,4 +188,82 @@ test("finishes the stream scroll before a later grouped-tool resize", () => {
 	act(flushAnimationFrames);
 
 	expect(mocks.scrollTo).toHaveBeenCalledTimes(1);
+});
+
+const compactRoom = (overrides: Record<string, unknown>) => {
+	const response = new mocks.MockResponseMessageStore();
+	return {
+		history: [response],
+		latestResponseMessage: response,
+		agentGreeting: null,
+		error: null,
+		theme: { featureFlags: {} },
+		options: { predefinedPrompts: [], mcp: [] },
+		model: null,
+		mode: "ask",
+		isLoading: false,
+		isCancelling: false,
+		canCancel: false,
+		getTool: vi.fn(() => undefined),
+		openSidebarPanel: vi.fn(),
+		setModel: vi.fn(),
+		setOptions: vi.fn(),
+		updateRoomOptions: vi.fn(),
+		syncRoomOptions: vi.fn(),
+		askMessage: vi.fn(),
+		compactMessages: vi.fn(async () => "compacted"),
+		cancelActiveJob: vi.fn(),
+		processTool: vi.fn(),
+		...overrides,
+	};
+};
+
+test("Compact on a Claude Code chat sends /compact as a normal message", async () => {
+	const room = compactRoom({
+		mode: "agent",
+		options: {
+			predefinedPrompts: [],
+			mcp: [],
+			harnessType: "claude_code",
+		},
+	});
+	render(<RoomContent room={room as unknown as RoomStore} />);
+
+	await act(async () => {
+		await mocks.roomInputProps.onCompact?.("AUTO");
+	});
+
+	expect(room.askMessage).toHaveBeenCalledWith(COMPACT_COMMAND, []);
+	expect(room.compactMessages).not.toHaveBeenCalled();
+});
+
+test("Compact on the SEMOSS harness keeps SEMOSS's own compaction", async () => {
+	const room = compactRoom({
+		mode: "agent",
+		options: {
+			predefinedPrompts: [],
+			mcp: [],
+			harnessType: "semoss",
+		},
+	});
+	render(<RoomContent room={room as unknown as RoomStore} />);
+
+	await act(async () => {
+		await mocks.roomInputProps.onCompact?.("AUTO");
+	});
+
+	expect(room.compactMessages).toHaveBeenCalledWith("AUTO");
+	expect(room.askMessage).not.toHaveBeenCalled();
+});
+
+test("Compact on a chat-mode room keeps SEMOSS's own compaction", async () => {
+	const room = compactRoom({});
+	render(<RoomContent room={room as unknown as RoomStore} />);
+
+	await act(async () => {
+		await mocks.roomInputProps.onCompact?.();
+	});
+
+	expect(room.compactMessages).toHaveBeenCalled();
+	expect(room.askMessage).not.toHaveBeenCalled();
 });

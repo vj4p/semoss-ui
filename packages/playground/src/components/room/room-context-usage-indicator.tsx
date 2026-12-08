@@ -84,7 +84,7 @@ const CompactStrategyPicker: React.FC<{
 				type="button"
 				variant="ghost"
 				size="sm"
-				className="flex w-full items-center gap-1 text-muted-foreground text-xs hover:text-foreground"
+				className="text-muted-foreground hover:text-foreground flex w-full items-center gap-1 text-xs"
 				onClick={() => setExpanded((v) => !v)}
 			>
 				<ChevronDownIcon
@@ -119,7 +119,7 @@ const CompactStrategyPicker: React.FC<{
 					).map((s) => (
 						<div
 							key={s}
-							className="flex items-center gap-2 rounded-sm px-1 py-0.5 text-sm hover:bg-accent"
+							className="hover:bg-accent flex items-center gap-2 rounded-sm px-1 py-0.5 text-sm"
 						>
 							<RadioGroupItem value={s} id={`${radioId}-${s}`} />
 							<label
@@ -140,13 +140,13 @@ const CompactStrategyPicker: React.FC<{
 									>
 										<InfoIcon
 											aria-hidden="true"
-											className="size-4 text-muted-foreground"
+											className="text-muted-foreground size-4"
 										/>
 									</Button>
 								</TooltipTrigger>
 								<TooltipContent
 									side="left"
-									className="max-w-52 text-wrap text-xs"
+									className="max-w-52 text-xs text-wrap"
 								>
 									{t(`settings.strategyTooltip.${s}`)}
 								</TooltipContent>
@@ -191,7 +191,10 @@ export const RoomContextUsageIndicator = observer(
 		);
 
 		const tokensUsed = room.tokensUsed;
-		const tokensMax = chat.models.contextWindow;
+		// a harness run reports the window it really works against, which can
+		// be smaller than the model's advertised one
+		const tokensMax =
+			room.agentContextUsage?.max || chat.models.contextWindow;
 		const totalTokens = room.totalTokensConsumed;
 		const latestResponseHasTools =
 			room.latestResponseMessage?.hasUnfinishedTools ?? false;
@@ -317,7 +320,7 @@ export const RoomContextUsageIndicator = observer(
 				</Tooltip>
 				<PopoverContent
 					side="top"
-					className="w-96 max-w-full text-wrap text-sm"
+					className="w-96 max-w-full text-sm text-wrap"
 					onEscapeKeyDown={() => {
 						isHovering.current = false;
 					}}
@@ -330,7 +333,7 @@ export const RoomContextUsageIndicator = observer(
 						<P className="w-full">{t(descriptionKey)}</P>
 						<P className="flex w-full items-baseline justify-between gap-3">
 							<span>{t("contextWindow.memoryUsedTitle")}</span>
-							<span className="whitespace-nowrap text-end tabular-nums">
+							<span className="text-end whitespace-nowrap tabular-nums">
 								{t("contextWindow.memoryUsedValue", {
 									used: formatTokens(tokensUsed),
 									total: formatTokens(tokensMax),
@@ -341,7 +344,7 @@ export const RoomContextUsageIndicator = observer(
 						{totalTokens !== undefined && (
 							<P className="flex w-full items-baseline justify-between gap-3">
 								<span>{t("contextWindow.totalUsedTitle")}</span>
-								<span className="whitespace-nowrap text-end tabular-nums">
+								<span className="text-end whitespace-nowrap tabular-nums">
 									{t("contextWindow.totalUsedValue", {
 										total: formatTokens(totalTokens),
 									})}
